@@ -15,6 +15,7 @@ function AuthPage() {
     // Form fields
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
+    const [emailError, setEmailError] = useState("");
     const [password, setPassword] = useState("");
     const [phone, setPhone] = useState("")
 
@@ -35,6 +36,13 @@ function AuthPage() {
     async function handleSubmit(event) {
 
         event.preventDefault();
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            setEmailError("Please enter a valid email address.");
+            return;
+        }
 
         setError("");
         setSuccess("");
@@ -217,11 +225,26 @@ function AuthPage() {
                                 id="email"
                                 type="email"
                                 value={email}
-                                onChange={(event) =>
-                                    setEmail(event.target.value)
-                                }
+                                onChange={(event) => {
+                                    const value = event.target.value;
+
+                                    setEmail(value);
+
+                                    // Validate email format
+                                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                                    if (value && !emailPattern.test(value)) {
+                                        setEmailError("Please enter a valid email address.");
+                                    } else {
+                                        setEmailError("");
+                                    }
+                                }}
                                 required
                             />
+
+                            {emailError && (
+                                <p className="form-error">{emailError}</p>
+                            )}
                         </div>
 
                         <div className="form-group">
