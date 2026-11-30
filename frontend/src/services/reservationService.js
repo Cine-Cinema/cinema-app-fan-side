@@ -20,3 +20,9 @@ export async function makeReservation(showtimeId, seatNumbers) {
         }),
     });
 }
+
+export async function getMyTickets() {
+    return await apiRequest("/api/reservations/my", {
+        method: "GET",
+    });
+}

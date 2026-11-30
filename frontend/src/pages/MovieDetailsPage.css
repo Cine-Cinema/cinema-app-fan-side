@@ -351,3 +351,510 @@
     }
 
 }
+
+/* =========================================
+   BOOKING RESULT CONTAINER
+========================================= */
+
+.booking-result {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 20px 20px;
+    box-sizing: border-box;
+}
+
+/* Success and rejection cards */
+.booking-success,
+.booking-rejected {
+    width: 100%;
+    max-width: 550px;
+    margin: 0 auto;
+    padding: 30px;
+    border-radius: 14px;
+    text-align: center;
+    box-sizing: border-box;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Success card */
+.booking-success {
+    background: #f0faf4;
+    border: 1px solid #a7dfbd;
+    color: #176b3a;
+}
+
+/* Rejection card */
+.booking-rejected {
+    background: #fff4f3;
+    border: 1px solid #f2b8b5;
+    color: #a52a25;
+}
+
+/* Result icon */
+.booking-result-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.booking-success .booking-result-icon {
+    background: #d5f3e1;
+    color: #16834a;
+}
+
+.booking-rejected .booking-result-icon {
+    background: #ffe0de;
+    color: #c0392b;
+}
+
+/* Heading */
+.booking-result h2 {
+    margin: 0 0 12px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.booking-success h2 {
+    color: #176b3a;
+}
+
+.booking-rejected h2 {
+    color: #a52a25;
+}
+
+/* Description */
+.booking-result p {
+    margin: 8px 0;
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+/* Booking details */
+.booking-details {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 10px;
+    text-align: left;
+}
+
+.booking-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.booking-detail span {
+    color: #555;
+    font-size: 14px;
+}
+
+.booking-detail strong {
+    color: #222;
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.total-detail {
+    border-bottom: none;
+    margin-top: 5px;
+}
+
+.total-detail strong {
+    font-size: 17px;
+}
+
+/* Thank you message */
+.booking-thank-you {
+    margin-top: 20px !important;
+    font-weight: 600;
+}
+
+/* Buttons */
+.booking-result-button {
+    margin-top: 20px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+/* Success button */
+.booking-success .booking-result-button {
+    background: #16834a;
+    color: white;
+}
+
+.booking-success .booking-result-button:hover {
+    background: #116638;
+    transform: translateY(-2px);
+}
+
+/* Rejection button */
+.booking-rejected .booking-result-button {
+    background: #c0392b;
+    color: white;
+}
+
+.booking-rejected .booking-result-button:hover {
+    background: #a52a25;
+    transform: translateY(-2px);
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+
+    .booking-result {
+        padding: 40px 16px 20px;
+    }
+
+    .booking-success,
+    .booking-rejected {
+        padding: 22px 16px;
+    }
+
+    .booking-result h2 {
+        font-size: 20px;
+    }
+
+    .booking-result p {
+        font-size: 14px;
+    }
+
+    .booking-detail {
+        gap: 10px;
+    }
+
+    .booking-detail span,
+    .booking-detail strong {
+        font-size: 13px;
+    }
+}
+
+/* =========================================
+   MOVIE DETAILS PAGE HEADER
+========================================= */
+
+.movie-page-header {
+    width: 100%;
+    height: 76px;
+    background: #08090a;
+    border-bottom: 1px solid #252525;
+    display: flex;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.movie-page-header-content {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Movio brand */
+.movie-page-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.movie-page-brand-icon {
+    width: 39px;
+    height: 39px;
+    background: #f45642;
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* My Account button */
+.movie-page-account-button {
+    padding: 10px 18px;
+    border: 1px solid #343434;
+    border-radius: 30px;
+    color: #d0d0d0;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.movie-page-account-button:hover {
+    color: #f45642;
+    border-color: #f45642;
+}
+
+/* Responsive header */
+@media (max-width: 600px) {
+    .movie-page-header {
+        height: 65px;
+        margin-bottom: 25px;
+    }
+
+    .movie-page-brand {
+        font-size: 17px;
+    }
+
+    .movie-page-brand-icon {
+        width: 35px;
+        height: 35px;
+    }
+
+    .movie-page-account-button {
+        padding: 8px 13px;
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   BOOKING RESULT CONTAINER
+========================================= */
+
+.booking-result {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 20px 20px;
+    box-sizing: border-box;
+    background-color: #08090a;
+}
+
+/* Success and rejection cards */
+.booking-success,
+.booking-rejected {
+    width: 100%;
+    max-width: 550px;
+    margin: 0 auto;
+    padding: 30px;
+    border-radius: 14px;
+    text-align: center;
+    box-sizing: border-box;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Success card */
+.booking-success {
+    background: #111214;
+    border: 1px solid #285c3c;
+    color: #ffffff;
+}
+
+/* Rejection card */
+.booking-rejected {
+    background: #111214;
+    border: 1px solid #70352e;
+    color: #ffffff;
+}
+
+/* Result icon */
+.booking-result-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.booking-success .booking-result-icon {
+    background: #1c3b2a;
+    color: #4bd481;
+}
+
+.booking-rejected .booking-result-icon {
+    background: #492522;
+    color: #ff7768;
+}
+
+/* Heading */
+.booking-result h2 {
+    margin: 0 0 12px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.booking-success h2 {
+    color: #4bd481;
+}
+
+.booking-rejected h2 {
+    color: #ff7768;
+}
+
+/* Description */
+.booking-result p {
+    margin: 8px 0;
+    color: #b5b5b5;
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+/* Booking details */
+.booking-details {
+    margin-top: 20px;
+    padding: 15px;
+    background: #08090a;
+    border: 1px solid #292a2d;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.booking-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+    border-bottom: 1px solid #292a2d;
+}
+
+.booking-detail span {
+    color: #999999;
+    font-size: 14px;
+}
+
+.booking-detail strong {
+    color: #ffffff;
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.total-detail {
+    border-bottom: none;
+    margin-top: 5px;
+}
+
+.total-detail strong {
+    color: #f45642;
+    font-size: 17px;
+}
+
+/* Thank you message */
+.booking-thank-you {
+    margin-top: 20px !important;
+    color: #4bd481 !important;
+    font-weight: 600;
+}
+
+/* Buttons */
+.booking-result-button {
+    margin-top: 20px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+/* Success button */
+.booking-success .booking-result-button {
+    background: #16834a;
+    color: #ffffff;
+}
+
+.booking-success .booking-result-button:hover {
+    background: #116638;
+    transform: translateY(-2px);
+}
+
+/* Rejection button */
+.booking-rejected .booking-result-button {
+    background: #c0392b;
+    color: #ffffff;
+}
+
+.booking-rejected .booking-result-button:hover {
+    background: #a52a25;
+    transform: translateY(-2px);
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+
+    .booking-result {
+        padding: 40px 16px 20px;
+    }
+
+    .booking-success,
+    .booking-rejected {
+        padding: 22px 16px;
+    }
+
+    .booking-result h2 {
+        font-size: 20px;
+    }
+
+    .booking-result p {
+        font-size: 14px;
+    }
+
+    .booking-detail {
+        gap: 10px;
+    }
+
+    .booking-detail span,
+    .booking-detail strong {
+        font-size: 13px;
+    }
+}

@@ -4,6 +4,9 @@ import { useNavigate, Link } from "react-router-dom";
 import apiRequest from "../services/api";
 import { logout } from "../services/authService";
 
+import { getMyTickets } from "../services/reservationService";
+import { useRef } from "react";
+
 import { useLocation } from "react-router-dom";
 
 import "./AccountPage.css";
@@ -25,13 +28,18 @@ function AccountPage() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
+    // Ticket information
+    const [tickets, setTickets] = useState([]);
+    const [ticketsLoading, setTicketsLoading] = useState(true);
+    const [ticketsError, setTicketsError] = useState("");
+
+    const ticketsSectionRef = useRef(null);
+
     const location = useLocation();
 
     // Retrieve logged-in fan details
     useEffect(() => {
-
         async function fetchAccount() {
-
             try {
                 const response = await apiRequest("/api/fans/me");
 
@@ -48,11 +56,40 @@ function AccountPage() {
 
             }
         }
-
         fetchAccount();
-
     }, []);
 
+    // Retrieve confirmed tickets
+    useEffect(() => {
+        async function fetchTickets() {
+            try {
+                const response = await getMyTickets();
+
+                setTickets(response);
+
+            } catch (err) {
+                setTicketsError(
+                    err.message || "Unable to load your tickets."
+                );
+
+            } finally {
+                setTicketsLoading(false);
+            }
+        }
+        fetchTickets();
+    }, []);
+
+    // Scroll to My Tickets after a successful booking
+    useEffect(() => {
+
+        if (location.state?.activeTab === "myBookings") {
+            ticketsSectionRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        }
+
+    }, [location.state]);
 
     // Update fan details
     async function handleUpdate(event) {
@@ -263,22 +300,126 @@ function AccountPage() {
                     </section>
 
                     {/* Tickets section */}
-                    <section className="tickets-section">
+                    <section className="tickets-section" ref={ticketsSectionRef}>
+
                         <h2>My tickets</h2>
-                        <div className="empty-tickets-card">
-                            <div className="ticket-icon"></div>
 
-                            <h3>No tickets yet</h3>
+                        {/* Loading state */}
+                        {ticketsLoading && (
+                            <div className="empty-tickets-card">
+                                <p>Loading your tickets...</p>
+                            </div>
+                        )}
 
-                            <p>
-                                Your confirmed cinema bookings will appear here.
-                            </p>
+                        {/* Error state */}
+                        {!ticketsLoading && ticketsError && (
+                            <div className="empty-tickets-card">
+                                <p className="account-error">{ticketsError}</p>
+                            </div>
+                        )}
 
-                            <Link to="/movies" className="browse-movies-button">
-                                Browse movies
-                            </Link>
+                        {/* Empty state */}
+                        {!ticketsLoading && !ticketsError && tickets.length === 0 && (
+                            <div className="empty-tickets-card">
 
-                        </div>
+                                <div className="ticket-icon"></div>
+
+                                <h3>No tickets yet</h3>
+
+                                <p>
+                                    Your confirmed cinema bookings will appear here.
+                                </p>
+
+                                <Link to="/movies" className="browse-movies-button">
+                                    Browse movies
+                                </Link>
+
+                            </div>
+                        )}
+
+                        {/* Display confirmed tickets */}
+                        {!ticketsLoading && !ticketsError && tickets.length > 0 && (
+
+                            <div className="tickets-list">
+
+                                {tickets.map((ticket) => {
+
+                                    const [year, month, day] = ticket.showDate.split("-");
+
+                                    const formattedDate = new Date(
+                                        Number(year),
+                                        Number(month) - 1,
+                                        Number(day)
+                                    ).toLocaleDateString("en-US", {
+                                        year: "numeric",
+                                        month: "long",
+                                        day: "numeric",
+                                    });
+
+                                    const formattedTime = ticket.showTime.slice(0, 5);
+
+                                    return (
+                                        <div
+                                            className="ticket-card"
+                                            key={ticket.bookingReference}
+                                        >
+
+                                            {/* Movie poster */}
+                                            {ticket.posterUrl ? (
+                                                <img
+                                                    src={ticket.posterUrl}
+                                                    alt={ticket.movieTitle}
+                                                    className="ticket-poster"
+                                                />
+                                            ) : (
+                                                <div className="ticket-poster-placeholder">
+                                                    No poster
+                                                </div>
+                                            )}
+
+                                            {/* Ticket details */}
+                                            <div className="ticket-details">
+
+                                                <div className="ticket-heading">
+                                                    <h3>{ticket.movieTitle}</h3>
+
+                                                    <span className="ticket-status">
+                                    {ticket.status}
+                                </span>
+                                                </div>
+
+                                                <p>
+                                                    <strong>Booking reference:</strong>{" "}
+                                                    {ticket.bookingReference}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Date:</strong> {formattedDate}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Time:</strong> {formattedTime}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Seats:</strong>{" "}
+                                                    {ticket.seatNumbers.join(", ")}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Total amount:</strong>{" "}
+                                                    LKR {Number(ticket.totalAmount).toLocaleString("en-LK")}
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+                                    );
+                                })}
+
+                            </div>
+                        )}
+
                     </section>
                 </div>
             </main>

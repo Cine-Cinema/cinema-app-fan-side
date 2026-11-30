@@ -15,6 +15,12 @@ export async function login(email, password) {
     // Save JWT token after successful login
     sessionStorage.setItem("token", response.token);
 
+    // Save logged-in user's details
+    sessionStorage.setItem("user", JSON.stringify({
+        fullName: response.fullName,
+        email: response.email,
+    }));
+
     return response;
 }
 
@@ -35,6 +41,7 @@ export async function registerFan(fullName, email, password, phone) {
 // Logout fan
 export function logout() {
     sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
 }
 
 // Check whether user is logged in

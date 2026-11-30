@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getMovieDetails } from "../services/movieService";
 import { getReservedSeats, makeReservation } from "../services/reservationService";
+import { Link } from "react-router-dom";
 import "./MovieDetailsPage.css";
 
 // Convert a JavaScript Date into YYYY-MM-DD
@@ -23,6 +24,9 @@ const displayDate = (date) => {
 };
 
 function MovieDetailsPage() {
+
+    // Get logged-in user's details
+    const user = JSON.parse(sessionStorage.getItem("user") || "null");
 
     // Get the movie ID from the URL
     const { movieId } = useParams();
@@ -244,25 +248,29 @@ function MovieDetailsPage() {
     }
 
     // Display the reservation result
+    // Display the reservation result
     if (reservationResult) {
+
         // Reservation accepted
         if (reservationResult.success) {
             return (
-                <div className="reservation-result-page">
-                    <div className="reservation-result-card success-card">
-                        <div className="result-icon success-icon">
-                            ✓
-                        </div>
-                        <h1>Booking Confirmed!</h1>
+                <div className="booking-result">
+
+                    <div className="booking-success">
+
+                        <div className="booking-result-icon">✓</div>
+
+                        <h2>Booking Confirmed!</h2>
+
                         <p className="result-message">
                             {reservationResult.message}
                         </p>
+
                         <div className="booking-details">
+
                             <div className="booking-detail">
                                 <span>Booking Reference</span>
-                                <strong>
-                                    {reservationResult.bookingReference}
-                                </strong>
+                                <strong>{reservationResult.bookingReference}</strong>
                             </div>
 
                             <div className="booking-detail">
@@ -272,31 +280,23 @@ function MovieDetailsPage() {
 
                             <div className="booking-detail">
                                 <span>Date</span>
-                                <strong>
-                                    {formatBookingDate(reservationResult.showDate)}
-                                </strong>
+                                <strong>{formatBookingDate(reservationResult.showDate)}</strong>
                             </div>
 
                             <div className="booking-detail">
                                 <span>Time</span>
-                                <strong>
-                                    {formatBookingTime(reservationResult.showTime)}
-                                </strong>
+                                <strong>{formatBookingTime(reservationResult.showTime)}</strong>
                             </div>
 
                             <div className="booking-detail">
                                 <span>Seats</span>
-                                <strong>
-                                    {reservationResult.seatNumbers.join(", ")}
-                                </strong>
+                                <strong>{reservationResult.seatNumbers.join(", ")}</strong>
                             </div>
 
                             <div className="booking-detail total-detail">
                                 <span>Total Amount</span>
                                 <strong>
-                                    Rs. {Number(
-                                    reservationResult.totalAmount
-                                ).toLocaleString()}
+                                    Rs. {Number(reservationResult.totalAmount).toLocaleString()}
                                 </strong>
                             </div>
 
@@ -308,31 +308,34 @@ function MovieDetailsPage() {
 
                         <button
                             type="button"
-                            className="continue-button"
+                            className="booking-result-button"
                             onClick={() => navigate("/account", {
-                                state: {
-                                    activateTab: "myBookings"
-                                }
+                                state: { activeTab: "myBookings" }
                             })}
                         >
                             Continue
                         </button>
+
                     </div>
+
                 </div>
             );
         }
 
         // Reservation rejected
         return (
-            <div className="reservation-result-page">
-                <div className="reservation-result-card rejection-card">
-                    <div className="result-icon rejection-icon">
-                        !
-                    </div>
-                    <h1>Booking Rejected</h1>
+            <div className="booking-result">
+
+                <div className="booking-rejected">
+
+                    <div className="booking-result-icon">!</div>
+
+                    <h2>Booking Rejected</h2>
+
                     <p className="result-message">
                         {reservationResult.message}
                     </p>
+
                     <p className="rejection-description">
                         Your reservation could not be confirmed.
                         Please try selecting different seats.
@@ -340,7 +343,7 @@ function MovieDetailsPage() {
 
                     <button
                         type="button"
-                        className="continue-button"
+                        className="booking-result-button"
                         onClick={() => {
                             setReservationResult(null);
                             setSelectedSeats([]);
@@ -348,9 +351,11 @@ function MovieDetailsPage() {
                             setReservedSeats([]);
                         }}
                     >
-                        Continue
+                        Try Again
                     </button>
+
                 </div>
+
             </div>
         );
     }
@@ -387,15 +392,14 @@ function MovieDetailsPage() {
 //     |  `10:00:00`  | 10:00 AM |
 //     |  `14:30:00`  | 2:30 PM |
 
-    const formatBookingDate = (date) => {
+    function formatBookingDate(date){
         return new Date(`${date}T00:00:00`).toLocaleDateString("en", {
             day: "numeric",
             month: "long",
             year: "numeric",
-        });
-    };
+        })}
 
-    const formatBookingTime = (time) => {
+    function formatBookingTime(time) {
         const [hours, minutes] = time.split(":");
 
         return new Date(2000, 0, 1, Number(hours), Number(minutes))
@@ -404,10 +408,24 @@ function MovieDetailsPage() {
                 minute: "2-digit",
                 hour12: true,
             });
-    };
+    }
 
     return (
         <div className="movie-details-page">
+            <header className="movie-page-header">
+                <div className="movie-page-header-content">
+
+                    <Link to="/movies" className="movie-page-brand">
+                        <span className="movie-page-brand-icon">M</span>
+                        <span>Movio</span>
+                    </Link>
+
+                    <Link to="/account" className="movie-page-account-button">
+                        {user?.fullName || "My Account"}
+                    </Link>
+
+                </div>
+            </header>
 
             {/* Movie Information */}
             <section className="movie-details-container">
