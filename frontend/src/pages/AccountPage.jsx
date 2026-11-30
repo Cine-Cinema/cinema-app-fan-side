@@ -4,6 +4,8 @@ import { useNavigate, Link } from "react-router-dom";
 import apiRequest from "../services/api";
 import { logout } from "../services/authService";
 
+import { useLocation } from "react-router-dom";
+
 import "./AccountPage.css";
 
 function AccountPage() {
@@ -22,6 +24,8 @@ function AccountPage() {
 
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
+
+    const location = useLocation();
 
     // Retrieve logged-in fan details
     useEffect(() => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { getMovieDetails } from "../services/movieService";
+import { getReservedSeats, makeReservation } from "../services/reservationService";
 import "./MovieDetailsPage.css";
 
 // Convert a JavaScript Date into YYYY-MM-DD
@@ -40,11 +41,27 @@ function MovieDetailsPage() {
     // Store the seat numbers selected by the user
     const [selectedSeats, setSelectedSeats] = useState([]);
 
-    // Store loading and error states
+    // Store reserved seats received from the backend
+    const [reservedSeats, setReservedSeats] = useState([]);
+
+    // Store reserved seat loading and error states
+    const [reservedSeatsLoading, setReservedSeatsLoading] = useState(false);
+    const [reservedSeatsError, setReservedSeatsError] = useState("");
+
+    // Store movie loading and error states
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Generate the next 30 dates, starting from today
+    // Store the reservation response
+    const [reservationResult, setReservationResult] = useState(null);
+
+    // Track whether a reservation request is processing
+    const [reservationLoading, setReservationLoading] = useState(false);
+
+    // Store reservation request errors
+    const [reservationError, setReservationError] = useState("");
+
+    // Generate the next 7 dates, starting from today
     const dates = Array.from({ length: 7 }, (_, index) => {
         const date = new Date();
         date.setHours(0, 0, 0, 0);
@@ -62,7 +79,61 @@ function MovieDetailsPage() {
 
         // Clear previously selected seats
         setSelectedSeats([]);
+
+        // Clear previously loaded reserved seats
+        setReservedSeats([]);
+
+        // Clear reserved seat errors
+        setReservedSeatsError("");
     };
+
+    // Handle showtime selection
+    const handleShowtimeSelect = (showtime) => {
+        setSelectedShowtime(showtime);
+
+        // Clear previously selected seats
+        setSelectedSeats([]);
+
+        // Clear reserved seats from the previous showtime
+        setReservedSeats([]);
+
+        // Clear previous errors
+        setReservedSeatsError("");
+    };
+
+    const handleReservation = async () => {
+
+        // Check whether the user selected any seats
+        if (selectedSeats.length === 0) {
+            return;
+        }
+
+        try {
+            setReservationLoading(true);
+            setReservationError("");
+
+            // Send the reservation request to the backend
+            const response = await makeReservation(
+                selectedShowtime.showtimeId,
+                selectedSeats
+            );
+
+            // Store the backend response
+            setReservationResult(response);
+
+        } catch (error) {
+            console.error("Reservation error:", error);
+
+            setReservationError(
+                error.message || "Unable to process your reservation. Please try again."
+            );
+
+        } finally {
+            setReservationLoading(false);
+        }
+    };
+
+    const navigate = useNavigate();
 
     // Fetch movie details from the backend
     useEffect(() => {
@@ -87,6 +158,58 @@ function MovieDetailsPage() {
         fetchMovieDetails();
 
     }, [movieId]);
+
+    // Fetch reserved seats whenever the selected showtime changes
+    useEffect(() => {
+
+        if (!selectedShowtime) {
+            return;
+        }
+
+        let isCancelled = false;
+
+        const fetchReservedSeats = async () => {
+            try {
+                setReservedSeatsLoading(true);
+                setReservedSeatsError("");
+                setReservedSeats([]);
+
+                // Get reserved seats for the selected showtime
+                const data = await getReservedSeats(
+                    selectedShowtime.showtimeId
+                );
+
+                // Update state only if this request is still relevant
+                if (!isCancelled) {
+                    setReservedSeats(data.reservedSeats || []);
+                }
+
+            } catch (err) {
+                console.error("Error fetching reserved seats:", err);
+
+                if (!isCancelled) {
+                    setReservedSeatsError(
+                        "Unable to load reserved seats. Please try again."
+                    );
+                }
+
+            } finally {
+                if (!isCancelled) {
+                    setReservedSeatsLoading(false);
+                }
+            }
+        };
+
+        fetchReservedSeats();
+
+        // Prevent an older request from updating the state
+        // after the user selects another showtime
+        return () => {
+            isCancelled = true;
+        };
+
+    }, [selectedShowtime]);     // [selectedShowtime] s the dependency array.
+                                     // It tells React: Run this effect whenever selectedShowtime changes.
 
     // Filter showtimes according to the selected date
     const selectedShowtimes = movie?.showtimes?.filter(
@@ -120,25 +243,127 @@ function MovieDetailsPage() {
         );
     }
 
-    // Select a showtime
-    const handleShowtimeSelect = (showtime) => {
-        setSelectedShowtime(showtime);
+    // Display the reservation result
+    if (reservationResult) {
+        // Reservation accepted
+        if (reservationResult.success) {
+            return (
+                <div className="reservation-result-page">
+                    <div className="reservation-result-card success-card">
+                        <div className="result-icon success-icon">
+                            ✓
+                        </div>
+                        <h1>Booking Confirmed!</h1>
+                        <p className="result-message">
+                            {reservationResult.message}
+                        </p>
+                        <div className="booking-details">
+                            <div className="booking-detail">
+                                <span>Booking Reference</span>
+                                <strong>
+                                    {reservationResult.bookingReference}
+                                </strong>
+                            </div>
 
-        // Clear previously selected seats
-        setSelectedSeats([]);
-    };
+                            <div className="booking-detail">
+                                <span>Movie</span>
+                                <strong>{movie.title}</strong>
+                            </div>
+
+                            <div className="booking-detail">
+                                <span>Date</span>
+                                <strong>
+                                    {formatBookingDate(reservationResult.showDate)}
+                                </strong>
+                            </div>
+
+                            <div className="booking-detail">
+                                <span>Time</span>
+                                <strong>
+                                    {formatBookingTime(reservationResult.showTime)}
+                                </strong>
+                            </div>
+
+                            <div className="booking-detail">
+                                <span>Seats</span>
+                                <strong>
+                                    {reservationResult.seatNumbers.join(", ")}
+                                </strong>
+                            </div>
+
+                            <div className="booking-detail total-detail">
+                                <span>Total Amount</span>
+                                <strong>
+                                    Rs. {Number(
+                                    reservationResult.totalAmount
+                                ).toLocaleString()}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <p className="booking-thank-you">
+                            Thank you for booking with Movio!
+                        </p>
+
+                        <button
+                            type="button"
+                            className="continue-button"
+                            onClick={() => navigate("/account", {
+                                state: {
+                                    activateTab: "myBookings"
+                                }
+                            })}
+                        >
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Reservation rejected
+        return (
+            <div className="reservation-result-page">
+                <div className="reservation-result-card rejection-card">
+                    <div className="result-icon rejection-icon">
+                        !
+                    </div>
+                    <h1>Booking Rejected</h1>
+                    <p className="result-message">
+                        {reservationResult.message}
+                    </p>
+                    <p className="rejection-description">
+                        Your reservation could not be confirmed.
+                        Please try selecting different seats.
+                    </p>
+
+                    <button
+                        type="button"
+                        className="continue-button"
+                        onClick={() => {
+                            setReservationResult(null);
+                            setSelectedSeats([]);
+                            setSelectedShowtime(null);
+                            setReservedSeats([]);
+                        }}
+                    >
+                        Continue
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     // Select or unselect a seat
     const handleSeatSelect = (seatNumber) => {
-
-        // Reserved seats will be received from the backend in a future update
-        const reservedSeats = selectedShowtime.reservedSeats || [];
 
         // Do not allow selection of reserved seats
         if (reservedSeats.includes(seatNumber)) {
             return;
         }
 
+        // Update the selected seats
         setSelectedSeats((previousSeats) => {
 
             // If the seat is already selected, remove it
@@ -153,12 +378,33 @@ function MovieDetailsPage() {
         });
     };
 
-    // Get reserved seats if the backend provides them
-    const reservedSeats = selectedShowtime?.reservedSeats || [];
-
     // Calculate the total amount
     const totalAmount =
         selectedSeats.length * Number(selectedShowtime?.price || 0);
+
+//  |  Backend value  | Display value |
+//     | `2026-11-30` | 30 November 2026 |
+//     |  `10:00:00`  | 10:00 AM |
+//     |  `14:30:00`  | 2:30 PM |
+
+    const formatBookingDate = (date) => {
+        return new Date(`${date}T00:00:00`).toLocaleDateString("en", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    };
+
+    const formatBookingTime = (time) => {
+        const [hours, minutes] = time.split(":");
+
+        return new Date(2000, 0, 1, Number(hours), Number(minutes))
+            .toLocaleTimeString("en", {
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
+            });
+    };
 
     return (
         <div className="movie-details-page">
@@ -200,8 +446,8 @@ function MovieDetailsPage() {
                                 key={dateValue}
                                 type="button"
                                 className={`date-button ${
-    selectedDate === dateValue ? "selected" : ""
-}`}
+                                    selectedDate === dateValue ? "selected" : ""
+                                }`}
                                 onClick={() => handleDateSelect(dateValue)}
                             >
                                 <span>{displayDate(date)}</span>
@@ -227,10 +473,10 @@ function MovieDetailsPage() {
                                 key={showtime.showtimeId}
                                 type="button"
                                 className={`showtime-button ${
-    selectedShowtime?.showtimeId === showtime.showtimeId
-        ? "selected"
-        : ""
-}`}
+                                    selectedShowtime?.showtimeId === showtime.showtimeId
+                                        ? "selected"
+                                        : ""
+                                }`}
                                 onClick={() => handleShowtimeSelect(showtime)}
                             >
                                 <span>
@@ -259,18 +505,14 @@ function MovieDetailsPage() {
 
             {/* Seat Selection */}
             {selectedShowtime && (
-
                 <section className="seat-selection-section">
-
                     <h2>Select Your Seats</h2>
-
                     <p className="seat-selection-description">
                         Select one or more available seats.
                     </p>
 
                     {/* Seat Legend */}
                     <div className="seat-legend">
-
                         <div>
                             <span className="legend-seat available"></span>
                             <span>Available</span>
@@ -285,13 +527,26 @@ function MovieDetailsPage() {
                             <span className="legend-seat selected"></span>
                             <span>Selected</span>
                         </div>
-
                     </div>
 
                     {/* Cinema Screen */}
                     <div className="cinema-screen">
                         SCREEN
                     </div>
+
+                    {/* Show loading message */}
+                    {reservedSeatsLoading && (
+                        <p>
+                            Loading reserved seats...
+                        </p>
+                    )}
+
+                    {/* Show error message */}
+                    {reservedSeatsError && (
+                        <p className="unavailable-message">
+                            {reservedSeatsError}
+                        </p>
+                    )}
 
                     {/* Seat Map */}
                     <div
@@ -313,27 +568,35 @@ function MovieDetailsPage() {
                                 selectedSeats.includes(seatNumber);
 
                             return (
-
                                 <button
                                     key={seatNumber}
                                     type="button"
-                                    disabled={isReserved}
+
+                                    // Disable seats while loading,
+                                    // if the request failed, or if already reserved
+                                    disabled={
+                                        reservedSeatsLoading ||
+                                        Boolean(reservedSeatsError) ||
+                                        isReserved
+                                    }
+
                                     className={`seat ${
-    isReserved
-        ? "reserved"
-        : isSelected
-            ? "selected"
-            : "available"
-}`}
+                                        isReserved
+                                            ? "reserved"
+                                            : isSelected
+                                                ? "selected"
+                                                : "available"
+                                    }`}
+
                                     onClick={() => handleSeatSelect(seatNumber)}
                                     title={`Seat ${seatNumber}`}
                                     aria-label={`Seat ${seatNumber}, ${
-    isReserved
-        ? "Reserved"
-        : isSelected
-            ? "Selected"
-            : "Available"
-}`}
+                                        isReserved
+                                            ? "Reserved"
+                                            : isSelected
+                                                ? "Selected"
+                                                : "Available"
+                                    }`}
                                 >
                                     {seatNumber}
                                 </button>
@@ -345,11 +608,8 @@ function MovieDetailsPage() {
 
                     {/* Booking Summary */}
                     <div className="booking-summary">
-
                         <div className="selected-seat-details">
-
                             <h3>Selected Seats</h3>
-
                             {selectedSeats.length > 0 ? (
                                 <p>
                                     {[...selectedSeats]
@@ -361,23 +621,37 @@ function MovieDetailsPage() {
                             )}
 
                         </div>
-
                         <div className="total-amount">
-
                             <span>Total Amount</span>
-
                             <h2>
                                 Rs. {totalAmount.toLocaleString()}
                             </h2>
-
                         </div>
-
                     </div>
 
+                    <button
+                        type="button"
+                        className="proceed-button"
+                        onClick={handleReservation}
+                        disabled={
+                            selectedSeats.length === 0 ||
+                            reservationLoading ||
+                            reservedSeatsLoading ||
+                            Boolean(reservedSeatsError)
+                        }
+                    >
+                        {reservationLoading
+                            ? "Processing..."
+                            : "Proceed to Booking"}
+                    </button>
+
+                    {reservationError && (
+                        <p className="reservation-error">
+                            {reservationError}
+                        </p>
+                    )}
                 </section>
-
             )}
-
         </div>
     );
 }
