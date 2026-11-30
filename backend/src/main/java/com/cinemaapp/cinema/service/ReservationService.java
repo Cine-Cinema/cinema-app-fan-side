@@ -19,6 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.cinemaapp.cinema.dto.reservation.TicketResponse;
+import com.cinemaapp.cinema.entity.Movie;
+import com.cinemaapp.cinema.repository.MovieRepository;
+import java.util.stream.Collectors;
+
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
@@ -32,19 +37,22 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final ReservationSeatRepository reservationSeatRepository;
     private final MockCinemaService mockCinemaService;
+    private final MovieRepository movieRepository;
 
     public ReservationService(
             FanRepository fanRepository,
             ShowtimeRepository showtimeRepository,
             ReservationRepository reservationRepository,
             ReservationSeatRepository reservationSeatRepository,
-            MockCinemaService mockCinemaService
+            MockCinemaService mockCinemaService,
+            MovieRepository movieRepository
     ) {
         this.fanRepository = fanRepository;
         this.showtimeRepository = showtimeRepository;
         this.reservationRepository = reservationRepository;
         this.reservationSeatRepository = reservationSeatRepository;
         this.mockCinemaService = mockCinemaService;
+        this.movieRepository = movieRepository;
     }
 
     @Transactional
@@ -169,6 +177,56 @@ public class ReservationService {
                 seatNumbers,
                 totalAmount
         );
+    }
+
+    // Retrieve all confirmed tickets belonging to the logged-in fan
+    @Transactional(readOnly = true)
+    public List<TicketResponse> getMyTickets(String email) {
+
+        // 1. Retrieve the fan's confirmed reservations
+        List<Reservation> reservations =
+                reservationRepository
+                        .findByFanEmailAndStatusOrderByCreatedAtDesc(
+                                email,
+                                "CONFIRMED"
+                        );
+
+        // 2. Convert each reservation into a ticket response
+        return reservations.stream()
+                .map(reservation -> {
+
+                    // Retrieve the showtime
+                    Showtime showtime = reservation.getShowtime();
+
+                    // Retrieve the movie using the showtime's movie ID
+                    Movie movie = movieRepository.findById(showtime.getMovieId())
+                            .orElseThrow(() -> new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Movie not found."
+                            ));
+
+                    // Retrieve the seats belonging to this reservation
+                    List<Integer> seatNumbers =
+                            reservationSeatRepository
+                                    .findByReservation_Id(reservation.getId())
+                                    .stream()
+                                    .map(ReservationSeat::getSeatNumber)
+                                    .collect(Collectors.toList());
+
+                    // Create the ticket response
+                    return new TicketResponse(
+                            reservation.getId(),
+                            movie.getTitle(),
+                            movie.getPosterUrl(),
+                            showtime.getShowDate(),
+                            showtime.getShowTime(),
+                            seatNumbers,
+                            reservation.getTotalAmount(),
+                            reservation.getStatus()
+                    );
+
+                })
+                .collect(Collectors.toList());
     }
 
     // Retrieve reserved seats for a particular showtime

@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import com.cinemaapp.cinema.dto.reservation.TicketResponse;
+
 import java.util.List;
 import java.util.Map;
 
@@ -51,5 +53,19 @@ public class ReservationController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    // Get all confirmed tickets belonging to the logged-in fan
+    @GetMapping("/my")
+    public ResponseEntity<List<TicketResponse>> getMyTickets(
+            Authentication authentication
+    ) {
+
+        String email = authentication.getName();
+
+        List<TicketResponse> tickets =
+                reservationService.getMyTickets(email);
+
+        return ResponseEntity.ok(tickets);
     }
 }

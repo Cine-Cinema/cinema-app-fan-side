@@ -31,6 +31,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
+        System.out.println("Request URI: " + request.getRequestURI());
+        System.out.println("Authorization header exists: " + (authHeader != null));
+
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -40,6 +43,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             String email = jwtService.extractEmail(token);
+
+            System.out.println("Extracted email: " + email);
+            System.out.println("Token valid: " + jwtService.isTokenValid(token, email));
 
             if (email != null &&
                     SecurityContextHolder.getContext().getAuthentication() == null &&
@@ -57,6 +63,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (Exception exception) {
+            exception.printStackTrace();
             SecurityContextHolder.clearContext();
         }
 

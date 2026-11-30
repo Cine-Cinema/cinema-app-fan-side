@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface ReservationSeatRepository
@@ -23,4 +24,7 @@ public interface ReservationSeatRepository
     List<Integer> findReservedSeatsByShowtimeId(
             @Param("showtimeId") Long showtimeId
     );
+
+    // Get seat numbers belonging to a particular reservation
+    List<ReservationSeat> findByReservation_Id(UUID reservationId);
 }
