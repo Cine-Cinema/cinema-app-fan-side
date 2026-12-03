@@ -21,6 +21,9 @@ public class SmsService {
     @Value("${notify.sms.sender-id}")
     private String senderId;
 
+    @Value("${notify.sms.enabled:true}")
+    private boolean smsEnabled;
+
     public SmsService(RestClient.Builder builder) {
         this.restClient = builder
                 .baseUrl("https://app.notify.lk")
@@ -28,6 +31,10 @@ public class SmsService {
     }
 
     public void sendBookingConfirmation(String phone, String message) {
+        if (!smsEnabled) {
+            System.out.println("SMS sending is disabled. Message: " + message);
+            return;
+        }
 
         // Convert the phone number into international format
         String formattedPhone = formatPhoneNumber(phone);
