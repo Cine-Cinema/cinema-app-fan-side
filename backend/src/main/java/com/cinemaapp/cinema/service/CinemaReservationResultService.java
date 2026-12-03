@@ -5,6 +5,7 @@ import com.cinemaapp.cinema.entity.Reservation;
 import com.cinemaapp.cinema.repository.ReservationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.cinemaapp.cinema.repository.ReservationSeatRepository;
 
 import java.util.UUID;
 
@@ -13,10 +14,14 @@ import java.util.UUID;
 public class CinemaReservationResultService {
 
     private final ReservationRepository reservationRepository;
+    private final ReservationSeatRepository reservationSeatRepository;
 
     public CinemaReservationResultService(
-            ReservationRepository reservationRepository) {
+            ReservationRepository reservationRepository,
+            ReservationSeatRepository reservationSeatRepository
+    ) {
         this.reservationRepository = reservationRepository;
+        this.reservationSeatRepository = reservationSeatRepository;
     }
 
     @Transactional
@@ -33,6 +38,11 @@ public class CinemaReservationResultService {
 
         if ("REJECTED".equals(result.getStatus())) {
             reservation.setRejectionReason(result.getReason());
+
+            // Delete the seats associated with this rejected reservation
+            reservationSeatRepository.deleteAll(
+                    reservationSeatRepository.findByReservation_Id(reservationId)
+            );
         }
 
         reservationRepository.save(reservation);

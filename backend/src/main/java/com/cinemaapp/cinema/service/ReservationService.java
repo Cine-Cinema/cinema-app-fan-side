@@ -133,6 +133,13 @@ public class ReservationService {
         Reservation savedReservation =
                 reservationRepository.save(reservation);
 
+        // Save the selected seats with the pending reservation
+        List<ReservationSeat> reservationSeats = seatNumbers.stream()
+                .map(seatNumber -> new ReservationSeat(savedReservation, seatNumber))
+                .toList();
+
+        reservationSeatRepository.saveAll(reservationSeats);
+
         // 6. Create the request expected by the cinema backend
         CinemaReservationRequest cinemaRequest = new CinemaReservationRequest(
                 savedReservation.getId().toString(),
