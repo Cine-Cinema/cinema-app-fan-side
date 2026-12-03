@@ -17,4 +17,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             String email,
             String status
     );
+
+    // Find all confirmed reservations for a particular showtime
+    List<Reservation> findByShowtime_IdAndStatus(
+            Long showtimeId,
+            String status
+    );
 }

@@ -10,6 +10,11 @@ import com.cinemaapp.cinema.repository.ShowtimeRepository;
 
 import com.cinemaapp.cinema.dto.catalog.CatalogSnapshot;
 
+import com.cinemaapp.cinema.entity.Reservation;
+import com.cinemaapp.cinema.repository.ReservationRepository;
+import com.cinemaapp.cinema.event.BookingConfirmationEvent;
+import org.springframework.context.ApplicationEventPublisher;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,19 +22,26 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CatalogSynchronizationService {
 
     private final MovieRepository movieRepository;
     private final ShowtimeRepository showtimeRepository;
+    private final ReservationRepository reservationRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public CatalogSynchronizationService(
             MovieRepository movieRepository,
-            ShowtimeRepository showtimeRepository
+            ShowtimeRepository showtimeRepository,
+            ReservationRepository reservationRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.movieRepository = movieRepository;
         this.showtimeRepository = showtimeRepository;
+        this.reservationRepository = reservationRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -121,8 +133,25 @@ public class CatalogSynchronizationService {
         movie = movieRepository.save(movie);
 
         // Find the showtime using the cinema-side showtime ID
-        Showtime showtime = showtimeRepository.findById(snapshot.getShowtimeId())
-                .orElseGet(Showtime::new);
+        Optional<Showtime> existingShowtime =
+                showtimeRepository.findById(snapshot.getShowtimeId());
+
+        // Check whether this showtime already exists
+        boolean showtimeAlreadyExists = existingShowtime.isPresent();
+
+        // Get its previous active status
+        boolean wasActive = existingShowtime
+                .map(showtime -> Boolean.TRUE.equals(showtime.getActive()))
+                .orElse(false);
+
+        // Get the existing showtime, or create a new one
+        Showtime showtime = existingShowtime.orElseGet(Showtime::new);
+
+        // Check whether an existing active showtime has become inactive
+        boolean showtimeCancelled =
+                showtimeAlreadyExists
+                        && wasActive
+                        && !Boolean.TRUE.equals(snapshot.getActive());
 
         // Keep the cinema-side showtime ID as the primary key
         showtime.setId(snapshot.getShowtimeId());
@@ -138,5 +167,46 @@ public class CatalogSynchronizationService {
         showtime.setActive(Boolean.TRUE.equals(snapshot.getActive()));
 
         showtimeRepository.save(showtime);
+
+        // Handle cancellation of an existing showtime
+        if (showtimeCancelled) {
+
+            // Find all confirmed reservations for this showtime
+            List<Reservation> reservations =
+                    reservationRepository.findByShowtime_IdAndStatus(
+                            showtime.getId(),
+                            "CONFIRMED"
+                    );
+
+            // Reject each affected reservation
+            for (Reservation reservation : reservations) {
+
+                reservation.setStatus("REJECTED");
+
+                reservation.setRejectionReason(
+                        "This movie showtime has been cancelled by the cinema."
+                );
+
+                // Save the updated reservation
+                reservationRepository.save(reservation);
+
+                // Prepare the cancellation SMS
+                String message = "Movio: Your reservation for "
+                        + movie.getTitle()
+                        + " on " + showtime.getShowDate()
+                        + " at " + showtime.getShowTime()
+                        + " has been cancelled by the cinema. "
+                        + "Your booking reference is "
+                        + reservation.getId() + ".";
+
+                // Publish an SMS notification event
+                eventPublisher.publishEvent(
+                        new BookingConfirmationEvent(
+                                reservation.getFan().getPhone(),
+                                message
+                        )
+                );
+            }
+        }
     }
 }
