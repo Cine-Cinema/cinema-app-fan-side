@@ -100,6 +100,7 @@ public class CatalogSynchronizationService {
         }
     }
 
+    // Connect Kafka messages to PostgreSQL
     @Transactional
     public void synchronizeCatalog(CatalogSnapshot snapshot) {
 
