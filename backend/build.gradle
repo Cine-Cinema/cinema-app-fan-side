@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.google.protobuf' version '0.9.6'    // Protobuf plugin for gRPC
 }
 
 group = 'com.cinemaapp'
@@ -27,6 +28,9 @@ dependencies {
     // Kafka support
     implementation 'org.springframework.boot:spring-boot-starter-kafka'
 
+    // gRPC client support
+    implementation 'org.springframework.boot:spring-boot-starter-grpc-client'
+
     //create and validate JWT tokens
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
@@ -40,4 +44,10 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+protobuf {
+    plugins {
+        grpc {}
+    }
 }
