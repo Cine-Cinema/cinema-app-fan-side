@@ -1,6 +1,6 @@
 package com.cinemaapp.cinema.service;
 
-import com.cinemaapp.cinema.dto.reservation.MockReservationResponse;
+import com.cinemaapp.cinema.dto.reservation.CinemaReservationRequest;
 import com.cinemaapp.cinema.dto.reservation.ReservationRequest;
 import com.cinemaapp.cinema.dto.reservation.ReservationResponse;
 import com.cinemaapp.cinema.dto.reservation.TicketResponse;
@@ -16,6 +16,8 @@ import com.cinemaapp.cinema.repository.ReservationRepository;
 import com.cinemaapp.cinema.repository.ReservationSeatRepository;
 import com.cinemaapp.cinema.repository.ShowtimeRepository;
 import com.cinemaapp.cinema.repository.MovieRepository;
+
+import com.cinemaapp.cinema.kafka.ReservationKafkaProducer;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -38,26 +40,26 @@ public class ReservationService {
     private final ShowtimeRepository showtimeRepository;
     private final ReservationRepository reservationRepository;
     private final ReservationSeatRepository reservationSeatRepository;
-    private final MockCinemaService mockCinemaService;
     private final MovieRepository movieRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final ReservationKafkaProducer reservationKafkaProducer;
 
     public ReservationService(
             FanRepository fanRepository,
             ShowtimeRepository showtimeRepository,
             ReservationRepository reservationRepository,
             ReservationSeatRepository reservationSeatRepository,
-            MockCinemaService mockCinemaService,
             MovieRepository movieRepository,
-            ApplicationEventPublisher eventPublisher
+            ApplicationEventPublisher eventPublisher,
+            ReservationKafkaProducer reservationKafkaProducer
     ) {
         this.fanRepository = fanRepository;
         this.showtimeRepository = showtimeRepository;
         this.reservationRepository = reservationRepository;
         this.reservationSeatRepository = reservationSeatRepository;
-        this.mockCinemaService = mockCinemaService;
         this.movieRepository = movieRepository;
         this.eventPublisher = eventPublisher;
+        this.reservationKafkaProducer = reservationKafkaProducer;
     }
 
     @Transactional
@@ -118,85 +120,37 @@ public class ReservationService {
         BigDecimal totalAmount = showtime.getPrice()
                 .multiply(BigDecimal.valueOf(seatNumbers.size()));
 
-        // 5. Ask the mock cinema service for its decision
-        MockReservationResponse cinemaResponse =
-                mockCinemaService.checkReservation();
-
-        // 6. If rejected, save the rejected reservation
-        if (!cinemaResponse.isAccepted()) {
-
-            Reservation rejectedReservation = new Reservation(
-                    fan,
-                    showtime,
-                    "REJECTED",
-                    cinemaResponse.getMessage(),
-                    BigDecimal.ZERO
-            );
-
-            Reservation savedReservation =
-                    reservationRepository.save(rejectedReservation);
-
-            return new ReservationResponse(
-                    false,
-                    cinemaResponse.getMessage(),
-                    savedReservation.getId(),
-                    showtime.getMovieId(),
-                    showtime.getId(),
-                    showtime.getShowDate(),
-                    showtime.getShowTime(),
-                    List.of(),
-                    BigDecimal.ZERO
-            );
-        }
-
-        // 7. Create and save the confirmed reservation
+        // 5. Create a pending reservation
         Reservation reservation = new Reservation(
                 fan,
                 showtime,
-                "CONFIRMED",
+                "PENDING",
                 null,
                 totalAmount
         );
 
+        // Save the reservation to generate its UUID
         Reservation savedReservation =
                 reservationRepository.save(reservation);
 
-        // 8. Save the selected seats
-        List<ReservationSeat> reservationSeats = seatNumbers.stream()
-                .map(seatNumber ->
-                        new ReservationSeat(savedReservation, seatNumber)
-                )
-                .toList();
-
-        reservationSeatRepository.saveAll(reservationSeats);
-
-        // 9. Retrieve the movie details
-        Movie movie = movieRepository.findById(showtime.getMovieId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Movie not found."
-                ));
-
-        // 10. Publish booking confirmation event
-        String message = "Movio: Your booking for " + movie.getTitle()
-                + " is confirmed! "
-                + "Booking Reference: " + savedReservation.getId()
-                + ". Date: " + showtime.getShowDate()
-                + ". Time: " + showtime.getShowTime()
-                + ". Seats: " + seatNumbers
-                + ". Thank you for booking with Movio!";
-
-        eventPublisher.publishEvent(
-                new BookingConfirmationEvent(
-                        fan.getPhone(),
-                        message
-                )
+        // 6. Create the request expected by the cinema backend
+        CinemaReservationRequest cinemaRequest = new CinemaReservationRequest(
+                savedReservation.getId().toString(),
+                showtime.getId(),
+                fan.getId(),
+                fan.getFullName(),
+                seatNumbers,
+                showtime.getPrice()
         );
 
-        // 10. Return the successful reservation response
+        // 7. Send the reservation request to Kafka
+        reservationKafkaProducer.sendReservationRequest(cinemaRequest);
+
+        // 8. Return the pending response
         return new ReservationResponse(
                 true,
-                "Your reservation was successful!",
+                "PENDING",
+                "Your reservation request has been submitted. Waiting for confirmation.",
                 savedReservation.getId(),
                 showtime.getMovieId(),
                 showtime.getId(),

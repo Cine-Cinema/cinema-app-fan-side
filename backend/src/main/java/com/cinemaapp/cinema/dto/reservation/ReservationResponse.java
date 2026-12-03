@@ -24,6 +24,7 @@ public class ReservationResponse {
 
     private boolean success;
     private String message;
+    private String status;      // PENDING status for kafka, until cinema side confirm or reject
 
     private UUID bookingReference;
 
@@ -43,6 +44,7 @@ public class ReservationResponse {
     public ReservationResponse(
             boolean success,
             String message,
+            String status,
             UUID bookingReference,
             Long movieId,
             Long showtimeId,
@@ -53,6 +55,7 @@ public class ReservationResponse {
     ) {
         this.success = success;
         this.message = message;
+        this.status = status;
         this.bookingReference = bookingReference;
         this.movieId = movieId;
         this.showtimeId = showtimeId;
@@ -68,6 +71,14 @@ public class ReservationResponse {
 
     public void setSuccess(boolean success) {
         this.success = success;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public String getMessage() {
