@@ -8,6 +8,8 @@ import com.cinemaapp.cinema.grpc.generated.ShowtimeSnapshot;
 import com.cinemaapp.cinema.repository.MovieRepository;
 import com.cinemaapp.cinema.repository.ShowtimeRepository;
 
+import com.cinemaapp.cinema.dto.catalog.CatalogSnapshot;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,5 +98,44 @@ public class CatalogSynchronizationService {
             // Save the showtime.
             showtimeRepository.save(showtime);
         }
+    }
+
+    @Transactional
+    public void synchronizeCatalog(CatalogSnapshot snapshot) {
+
+        // Find the movie using its cinema-side ID
+        Movie movie = movieRepository.findByCinemaMovieId(snapshot.getMovieId());
+
+        if (movie == null) {
+            movie = new Movie();
+        }
+
+        // Update movie information
+        movie.setCinemaMovieId(snapshot.getMovieId());
+        movie.setTitle(snapshot.getTitle());
+        movie.setDurationMinutes(snapshot.getDurationMinutes());
+        movie.setDescription(snapshot.getDescription());
+        movie.setPosterUrl(snapshot.getPosterUrl());
+
+        movie = movieRepository.save(movie);
+
+        // Find the showtime using the cinema-side showtime ID
+        Showtime showtime = showtimeRepository.findById(snapshot.getShowtimeId())
+                .orElseGet(Showtime::new);
+
+        // Keep the cinema-side showtime ID as the primary key
+        showtime.setId(snapshot.getShowtimeId());
+
+        // Use the fan-side movie ID for the relationship
+        showtime.setMovieId(movie.getId());
+
+        showtime.setShowDate(LocalDate.parse(snapshot.getShowDate()));
+        showtime.setShowTime(LocalTime.parse(snapshot.getShowTime()));
+        showtime.setPrice(snapshot.getPrice());
+        showtime.setTotalSeats(snapshot.getTotalSeats());
+        showtime.setSeatsPerRow(snapshot.getSeatsPerRow());
+        showtime.setActive(Boolean.TRUE.equals(snapshot.getActive()));
+
+        showtimeRepository.save(showtime);
     }
 }
