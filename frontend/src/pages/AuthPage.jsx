@@ -9,30 +9,39 @@ function AuthPage() {
 
     const navigate = useNavigate();
 
-    // Controls which tab is active
-    const [activeTab, setActiveTab] = useState("register");
+    // Controls which page is displayed
+    const [activeView, setActiveView] = useState("login");
 
     // Form fields
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState("");
     const [password, setPassword] = useState("");
-    const [phone, setPhone] = useState("")
+    const [phone, setPhone] = useState("");
+
+    // Show or hide password
+    const [showPassword, setShowPassword] = useState(false);
 
     // Loading and messages
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    // Switch between login and registration
-    function handleTabChange(tab) {
-        setActiveTab(tab);
+    const isRegister = activeView === "register";
+    const isForgotPassword = activeView === "forgot";
+
+    // Switch between login, registration and forgot password
+    function handleViewChange(view) {
+
+        setActiveView(view);
 
         setError("");
         setSuccess("");
+        setEmailError("");
+        setShowPassword(false);
     }
 
-    // Handle form submission
+    // Handle login and registration
     async function handleSubmit(event) {
 
         event.preventDefault();
@@ -46,45 +55,75 @@ function AuthPage() {
 
         setError("");
         setSuccess("");
+        setEmailError("");
         setLoading(true);
 
         try {
 
-            if (activeTab === "login") {
+            if (activeView === "login") {
+
                 await login(email, password);
+
                 navigate("/movies");
 
             } else {
+
                 await registerFan(fullName, email, password, phone);
 
                 setSuccess("Account created successfully! Please sign in.");
 
-                setActiveTab("login");
+                setActiveView("login");
 
                 setFullName("");
                 setPassword("");
-
+                setPhone("");
             }
 
         } catch (err) {
+
             setError(err.message || "Something went wrong.");
 
         } finally {
+
             setLoading(false);
 
         }
     }
 
-    const isRegister = activeTab === "register";
+    // Handle forgot password
+    async function handleForgotPassword(event) {
+
+        event.preventDefault();
+
+        setError("");
+        setSuccess("");
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            setEmailError("Please enter a valid email address.");
+            return;
+        }
+
+        setEmailError("");
+
+        // Backend password-reset API will be connected here.
+        setError("Password reset functionality will be available after connecting the backend.");
+    }
 
     return (
+
         <div className="auth-page">
 
             {/* Header */}
             <header className="auth-header">
+
                 <div className="header-content">
+
                     <div className="brand">
+
                         <div className="brand-icon">
+
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
@@ -94,14 +133,21 @@ function AuthPage() {
                                 <rect x="5" y="3" width="14" height="18" rx="2" />
                                 <path d="M9 3v18M15 3v18M5 8h4M15 8h4M5 16h4M15 16h4" />
                             </svg>
+
                         </div>
+
                         <span>Movio</span>
+
                     </div>
+
                     <span className="portal-text">
                         Cinema portal
                     </span>
+
                 </div>
+
             </header>
+
 
             {/* Main content */}
             <main className="auth-main">
@@ -126,6 +172,7 @@ function AuthPage() {
                     </p>
 
                     <div className="feature-list">
+
                         <div className="feature-item">
                             <div className="feature-icon">▤</div>
                             <span>Curated releases</span>
@@ -140,156 +187,355 @@ function AuthPage() {
                             <div className="feature-icon">♧</div>
                             <span>Instant booking</span>
                         </div>
+
                     </div>
+
                 </section>
+
 
                 {/* Authentication card */}
                 <section className="auth-card">
-                    {/* Tabs */}
-                    <div className="auth-tabs">
-                        <button
-                            type="button"
-                            className={!isRegister ? "active" : ""}
-                            onClick={() => handleTabChange("login")}
-                        >
-                            Sign In
-                        </button>
 
-                        <button
-                            type="button"
-                            className={isRegister ? "active" : ""}
-                            onClick={() => handleTabChange("register")}
-                        >
-                            Create Account
-                        </button>
-                    </div>
+                    {/* Forgot password page */}
+                    {isForgotPassword ? (
 
-                    {/* Heading */}
-                    <div className="form-heading">
-                        <h2>
-                            {isRegister ? "Join the front row" : "Welcome back"}
-                        </h2>
+                        <>
 
-                        <p>
-                            {isRegister
-                                ? "Create your free fan account in less than a minute."
-                                : "Sign in to browse showtimes and reserve your seats."
-                            }
-                        </p>
-                    </div>
+                            <div className="form-heading">
 
-                    {/* Form */}
-                    <form onSubmit={handleSubmit}>
-                        {isRegister && (
-                            <>
+                                <h2>Forgot your password?</h2>
+
+                                <p>
+                                    Enter your registered email address and
+                                    we'll help you reset your password.
+                                </p>
+
+                            </div>
+
+                            <form onSubmit={handleForgotPassword}>
+
                                 <div className="form-group">
-                                    <label htmlFor="fullName">
-                                        Full name
+
+                                    <label htmlFor="forgotEmail">
+                                        Email address
                                     </label>
 
                                     <input
-                                        id="fullName"
-                                        type="text"
-                                        value={fullName}
-                                        onChange={(event) =>
-                                            setFullName(event.target.value)
-                                        }
+                                        id="forgotEmail"
+                                        type="email"
+                                        placeholder="Enter your email"
+                                        value={email}
+                                        onChange={(event) => {
+                                            setEmail(event.target.value);
+                                            setEmailError("");
+                                        }}
                                         required
                                     />
+
+                                    {emailError && (
+                                        <p className="form-error">
+                                            {emailError}
+                                        </p>
+                                    )}
+
                                 </div>
 
+                                {error && (
+                                    <p className="form-error">{error}</p>
+                                )}
+
+                                {success && (
+                                    <p className="form-success">{success}</p>
+                                )}
+
+                                <button
+                                    type="submit"
+                                    className="submit-button"
+                                >
+                                    Send reset link →
+                                </button>
+
+                            </form>
+
+                            <button
+                                type="button"
+                                className="back-to-login"
+                                onClick={() => handleViewChange("login")}
+                            >
+                                ← Back to Login
+                            </button>
+
+                        </>
+
+                    ) : (
+
+                        <>
+
+                            {/* Form heading */}
+                            <div className="form-heading">
+
+                                <h2>
+                                    {isRegister
+                                        ? "Join the front row"
+                                        : "Welcome back"}
+                                </h2>
+
+                                <p>
+                                    {isRegister
+                                        ? "Create your free fan account in less than a minute."
+                                        : "Sign in to browse showtimes and reserve your seats."}
+                                </p>
+
+                            </div>
+
+
+                            {/* Login / Registration form */}
+                            <form onSubmit={handleSubmit}>
+
+                                {/* Registration fields */}
+                                {isRegister && (
+
+                                    <>
+
+                                        <div className="form-group">
+
+                                            <label htmlFor="fullName">
+                                                Full name
+                                            </label>
+
+                                            <input
+                                                id="fullName"
+                                                type="text"
+                                                placeholder="Enter your full name"
+                                                value={fullName}
+                                                onChange={(event) =>
+                                                    setFullName(event.target.value)
+                                                }
+                                                required
+                                            />
+
+                                        </div>
+
+
+                                        <div className="form-group">
+
+                                            <label htmlFor="phone">
+                                                Phone
+                                            </label>
+
+                                            <input
+                                                id="phone"
+                                                type="tel"
+                                                placeholder="Enter your phone number"
+                                                value={phone}
+                                                onChange={(event) =>
+                                                    setPhone(event.target.value)
+                                                }
+                                                required
+                                            />
+
+                                        </div>
+
+                                    </>
+
+                                )}
+
+
+                                {/* Email field */}
                                 <div className="form-group">
-                                    <label htmlFor="phone">
-                                        Phone
+
+                                    <label htmlFor="email">
+                                        Email address
                                     </label>
 
                                     <input
-                                        id="phone"
-                                        type="tel"
-                                        value={phone}
-                                        onChange={(event) =>
-                                            setPhone(event.target.value)
-                                        }
+                                        id="email"
+                                        type="email"
+                                        placeholder="Enter your email"
+                                        value={email}
+                                        onChange={(event) => {
+
+                                            const value = event.target.value;
+
+                                            setEmail(value);
+
+                                            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                                            if (value && !emailPattern.test(value)) {
+                                                setEmailError("Please enter a valid email address.");
+                                            } else {
+                                                setEmailError("");
+                                            }
+
+                                        }}
                                         required
                                     />
+
+                                    {emailError && (
+                                        <p className="form-error">
+                                            {emailError}
+                                        </p>
+                                    )}
+
                                 </div>
-                            </>
-                        )}
-
-                        <div className="form-group">
-                            <label htmlFor="email">
-                                Email address
-                            </label>
-
-                            <input
-                                id="email"
-                                type="email"
-                                value={email}
-                                onChange={(event) => {
-                                    const value = event.target.value;
-
-                                    setEmail(value);
-
-                                    // Validate email format
-                                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-                                    if (value && !emailPattern.test(value)) {
-                                        setEmailError("Please enter a valid email address.");
-                                    } else {
-                                        setEmailError("");
-                                    }
-                                }}
-                                required
-                            />
-
-                            {emailError && (
-                                <p className="form-error">{emailError}</p>
-                            )}
-                        </div>
-
-                        <div className="form-group">
-                            <label htmlFor="password">
-                                Password
-                            </label>
-
-                            <input
-                                id="password"
-                                type="password"
-                                value={password}
-                                onChange={(event) =>
-                                    setPassword(event.target.value)
-                                }
-                                required
-                            />
-                        </div>
-
-                        {error && (
-                            <p className="form-error">{error}</p>
-                        )}
-
-                        {success && (
-                            <p className="form-success">{success}</p>
-                        )}
 
 
-                        <button
-                            type="submit"
-                            className="submit-button"
-                            disabled={loading}
-                        >
+                                {/* Password field */}
+                                <div className="form-group">
 
-                            {loading
-                                ? "Please wait..."
-                                : isRegister
-                                    ? "Create account  →"
-                                    : "Sign in  →"
-                            }
+                                    <label htmlFor="password">
+                                        Password
+                                    </label>
 
-                        </button>
-                    </form>
+                                    <div className="password-input-wrapper">
+
+                                        <input
+                                            id="password"
+                                            type={showPassword ? "text" : "password"}
+                                            placeholder="Enter your password"
+                                            value={password}
+                                            onChange={(event) =>
+                                                setPassword(event.target.value)
+                                            }
+                                            required
+                                        />
+
+                                        <button
+                                            type="button"
+                                            className="password-toggle"
+                                            onClick={() =>
+                                                setShowPassword(!showPassword)
+                                            }
+                                            aria-label={
+                                                showPassword
+                                                    ? "Hide password"
+                                                    : "Show password"
+                                            }
+                                        >
+
+                                            {showPassword ? (
+
+                                                // Eye with a slash (password visible)
+                                                <svg viewBox="0 0 24 24" fill="none"
+                                                     stroke="currentColor" strokeWidth="1.8"
+                                                     strokeLinecap="round" strokeLinejoin="round">
+
+                                                    <path d="M3 3l18 18" />
+                                                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                                                    <path d="M9.9 5.2A11 11 0 0 1 12 5c5 0 9 7 9 7a15 15 0 0 1-4 4.5" />
+                                                    <path d="M6.2 6.2C4.1 7.6 3 12 3 12s4 7 9 7c1.2 0 2.3-.3 3.3-.8" />
+
+                                                </svg>
+
+                                            ) : (
+
+                                                // Normal eye (password hidden)
+                                                <svg viewBox="0 0 24 24" fill="none"
+                                                     stroke="currentColor" strokeWidth="1.8"
+                                                     strokeLinecap="round" strokeLinejoin="round">
+
+                                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                                                    <circle cx="12" cy="12" r="3" />
+
+                                                </svg>
+
+                                            )}
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+
+                                {/* Forgot password link - login only */}
+                                {!isRegister && (
+
+                                    <div className="forgot-password">
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleViewChange("forgot")}
+                                        >
+                                            Forgot Password?
+                                        </button>
+
+                                    </div>
+
+                                )}
+
+
+                                {/* Error and success messages */}
+                                {error && (
+                                    <p className="form-error">{error}</p>
+                                )}
+
+                                {success && (
+                                    <p className="form-success">{success}</p>
+                                )}
+
+
+                                {/* Submit button */}
+                                <button
+                                    type="submit"
+                                    className="submit-button"
+                                    disabled={loading}
+                                >
+
+                                    {loading
+                                        ? "Please wait..."
+                                        : isRegister
+                                            ? "Create account →"
+                                            : "Sign in →"}
+
+                                </button>
+
+                            </form>
+
+
+                            {/* Switch between login and registration */}
+                            <div className="auth-switch">
+
+                                {isRegister ? (
+
+                                    <>
+                                        <span>Already have an account?</span>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleViewChange("login")}
+                                        >
+                                            Sign In
+                                        </button>
+                                    </>
+
+                                ) : (
+
+                                    <>
+                                        <span>Don't have an account?</span>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleViewChange("register")}
+                                        >
+                                            Sign Up
+                                        </button>
+                                    </>
+
+                                )}
+
+                            </div>
+
+                        </>
+
+                    )}
+
                 </section>
+
             </main>
+
         </div>
+
     );
 }
 

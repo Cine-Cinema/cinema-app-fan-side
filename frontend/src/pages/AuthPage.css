@@ -195,31 +195,124 @@
 
 /* Tabs */
 
-.auth-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 4px;
-    border-radius: 13px;
-    background: #111314;
-    margin-bottom: 25px;
+/* Password input with show/hide button */
+
+.password-input-wrapper {
+    position: relative;
+    width: 100%;
 }
 
-.auth-tabs button {
+.password-input-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     border: none;
-    border-radius: 9px;
-    padding: 14px 8px;
     background: transparent;
+
     color: #a5a5ad;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: #f45642;
+}
+
+.password-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+
+/* Forgot password */
+
+.forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -5px;
+    margin-bottom: 20px;
+}
+
+.forgot-password button {
+    border: none;
+    background: transparent;
+
+    color: #f45642;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.forgot-password button:hover {
+    color: #ff7968;
+    text-decoration: underline;
+}
+
+
+/* Sign up / Sign in switch */
+
+.auth-switch {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid #343638;
+
+    font-size: 13px;
+    color: #a5a5ad;
+}
+
+.auth-switch button {
+    border: none;
+    background: transparent;
+
+    color: #f45642;
     font-size: 13px;
     font-weight: 700;
+
     cursor: pointer;
-    transition: 0.2s ease;
 }
 
-.auth-tabs button.active {
-    background: #ffffff;
-    color: #111111;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+.auth-switch button:hover {
+    color: #ff7968;
+    text-decoration: underline;
+}
+
+
+/* Back to login */
+
+.back-to-login {
+    display: block;
+    margin: 22px auto 0;
+
+    border: none;
+    background: transparent;
+
+    color: #f45642;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.back-to-login:hover {
+    color: #ff7968;
+    text-decoration: underline;
 }
 
 /* Form heading */
