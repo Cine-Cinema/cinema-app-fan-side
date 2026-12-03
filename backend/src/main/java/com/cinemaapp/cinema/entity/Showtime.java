@@ -10,7 +10,7 @@ import java.time.LocalTime;
 public class Showtime {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @Column(name = "movie_id", nullable = false)
@@ -102,4 +102,5 @@ public class Showtime {
     public void setActive(Boolean active) {
         this.active = active;
     }
+
 }

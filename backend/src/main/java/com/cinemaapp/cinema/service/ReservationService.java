@@ -3,31 +3,33 @@ package com.cinemaapp.cinema.service;
 import com.cinemaapp.cinema.dto.reservation.MockReservationResponse;
 import com.cinemaapp.cinema.dto.reservation.ReservationRequest;
 import com.cinemaapp.cinema.dto.reservation.ReservationResponse;
+import com.cinemaapp.cinema.dto.reservation.TicketResponse;
 
 import com.cinemaapp.cinema.entity.Fan;
 import com.cinemaapp.cinema.entity.Reservation;
 import com.cinemaapp.cinema.entity.ReservationSeat;
 import com.cinemaapp.cinema.entity.Showtime;
+import com.cinemaapp.cinema.entity.Movie;
 
 import com.cinemaapp.cinema.repository.FanRepository;
 import com.cinemaapp.cinema.repository.ReservationRepository;
 import com.cinemaapp.cinema.repository.ReservationSeatRepository;
 import com.cinemaapp.cinema.repository.ShowtimeRepository;
+import com.cinemaapp.cinema.repository.MovieRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.cinemaapp.cinema.dto.reservation.TicketResponse;
-import com.cinemaapp.cinema.entity.Movie;
-import com.cinemaapp.cinema.repository.MovieRepository;
-import java.util.stream.Collectors;
+import com.cinemaapp.cinema.event.BookingConfirmationEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class ReservationService {
@@ -38,6 +40,7 @@ public class ReservationService {
     private final ReservationSeatRepository reservationSeatRepository;
     private final MockCinemaService mockCinemaService;
     private final MovieRepository movieRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ReservationService(
             FanRepository fanRepository,
@@ -45,7 +48,8 @@ public class ReservationService {
             ReservationRepository reservationRepository,
             ReservationSeatRepository reservationSeatRepository,
             MockCinemaService mockCinemaService,
-            MovieRepository movieRepository
+            MovieRepository movieRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.fanRepository = fanRepository;
         this.showtimeRepository = showtimeRepository;
@@ -53,6 +57,7 @@ public class ReservationService {
         this.reservationSeatRepository = reservationSeatRepository;
         this.mockCinemaService = mockCinemaService;
         this.movieRepository = movieRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -144,7 +149,7 @@ public class ReservationService {
             );
         }
 
-        // 7. Create and save the reservation
+        // 7. Create and save the confirmed reservation
         Reservation reservation = new Reservation(
                 fan,
                 showtime,
@@ -165,7 +170,22 @@ public class ReservationService {
 
         reservationSeatRepository.saveAll(reservationSeats);
 
-        // 9. Return the successful reservation response
+        // 9. Publish booking confirmation event
+        String message = "Movio: Your booking is confirmed! "
+                + "Booking Reference: " + savedReservation.getId()
+                + ". Date: " + showtime.getShowDate()
+                + ". Time: " + showtime.getShowTime()
+                + ". Seats: " + seatNumbers
+                + ". Thank you for booking with Movio!";
+
+        eventPublisher.publishEvent(
+                new BookingConfirmationEvent(
+                        fan.getPhone(),
+                        message
+                )
+        );
+
+        // 10. Return the successful reservation response
         return new ReservationResponse(
                 true,
                 "Your reservation was successful!",

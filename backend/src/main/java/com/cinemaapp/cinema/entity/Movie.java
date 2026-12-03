@@ -10,7 +10,7 @@ public class Movie {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "cinema_movie_id", nullable = false)
+    @Column(name = "cinema_movie_id", nullable = false, unique = true)
     private Long cinemaMovieId;
 
     @Column(nullable = false, length = 150)
