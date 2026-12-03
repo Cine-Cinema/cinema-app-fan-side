@@ -75,6 +75,7 @@ function MoviesPage() {
         setDate("");
     };
 
+
     return (
         <div className="movies-page">
 
@@ -211,12 +212,14 @@ function MoviesPage() {
                                 <Link
                                     to={`/movies/${movie.movieId}`}
                                     className="movie-card"
+
                                     key={movie.movieId}
                                 >
                                     <div className="movie-poster">
+
                                         <img
                                             src={
-                                                movie.posterUrl ||
+                                                "http://10.20.11.179:8082"+movie.posterUrl ||
                                                 "https://placehold.co/400x550?text=No+Poster"
                                             }
                                             alt={movie.title}

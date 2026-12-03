@@ -432,7 +432,7 @@ function MovieDetailsPage() {
 
                 <img
                     src={
-                        movie.posterUrl ||
+                        "http://10.20.11.179:8082"+movie.posterUrl ||
                         "https://placehold.co/400x550?text=No+Poster"
                     }
                     alt={movie.title}

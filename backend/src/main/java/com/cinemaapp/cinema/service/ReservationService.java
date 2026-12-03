@@ -170,8 +170,16 @@ public class ReservationService {
 
         reservationSeatRepository.saveAll(reservationSeats);
 
-        // 9. Publish booking confirmation event
-        String message = "Movio: Your booking is confirmed! "
+        // 9. Retrieve the movie details
+        Movie movie = movieRepository.findById(showtime.getMovieId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Movie not found."
+                ));
+
+        // 10. Publish booking confirmation event
+        String message = "Movio: Your booking for " + movie.getTitle()
+                + " is confirmed! "
                 + "Booking Reference: " + savedReservation.getId()
                 + ". Date: " + showtime.getShowDate()
                 + ". Time: " + showtime.getShowTime()
