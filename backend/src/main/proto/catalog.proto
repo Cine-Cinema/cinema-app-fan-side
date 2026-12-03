@@ -10,6 +10,7 @@ option java_package = "com.cinemaapp.cinema.grpc.generated";
 option java_multiple_files = true;
 
 /* The gRPC service exposed by the Cinema backend. */
+
 service CatalogService {
 
  /* Fan backend requests the complete catalog.
@@ -27,7 +28,6 @@ message ListShowtimesRequest {
 }
 
 /*  One complete showtime catalog snapshot.
-
     The field numbers are part of the Protobuf wire format.
     Once approved, they should remain stable. */
 
