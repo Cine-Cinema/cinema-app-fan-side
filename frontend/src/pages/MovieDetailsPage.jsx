@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getMovieDetails } from "../services/movieService";
-import { getReservedSeats, makeReservation } from "../services/reservationService";
 import { Link } from "react-router-dom";
 import "./MovieDetailsPage.css";
+import {
+    getReservedSeats,
+    makeReservation,
+    getMyTickets
+} from "../services/reservationService";
 
 // Convert a JavaScript Date into YYYY-MM-DD
 const formatDate = (date) => {
@@ -58,6 +62,7 @@ function MovieDetailsPage() {
 
     // Store the reservation response
     const [reservationResult, setReservationResult] = useState(null);
+    const [reservationStatus, setReservationStatus] = useState("PENDING");
 
     // Track whether a reservation request is processing
     const [reservationLoading, setReservationLoading] = useState(false);
@@ -123,6 +128,7 @@ function MovieDetailsPage() {
             );
 
             // Store the backend response
+            setReservationStatus("PENDING");
             setReservationResult(response);
 
         } catch (error) {
@@ -215,6 +221,51 @@ function MovieDetailsPage() {
     }, [selectedShowtime]);     // [selectedShowtime] s the dependency array.
                                      // It tells React: Run this effect whenever selectedShowtime changes.
 
+    // Automatically refresh the reservation status
+    useEffect(() => {
+
+        if (!reservationResult?.bookingReference) {
+            return;
+        }
+
+        const checkReservationStatus = async () => {
+            try {
+                const tickets = await getMyTickets();
+
+                console.log("Latest tickets from backend:", tickets);
+
+                const currentReservation = tickets.find(
+                    (ticket) =>
+                        String(ticket.bookingReference) ===
+                        String(reservationResult.bookingReference)
+                );
+
+                console.log("Current reservation:", currentReservation);
+
+                if (currentReservation) {
+                    console.log(
+                        "Latest reservation status:",
+                        currentReservation.status
+                    );
+
+                    setReservationStatus(currentReservation.status);
+                } else {
+                    console.log("Reservation not found in returned tickets.");
+                }
+
+            } catch (error) {
+                console.error("Unable to refresh reservation status:", error);
+            }
+        };
+
+        checkReservationStatus();
+
+        const intervalId = setInterval(checkReservationStatus, 3000);
+
+        return () => clearInterval(intervalId);
+
+    }, [reservationResult?.bookingReference]);
+
     // Filter showtimes according to the selected date
     const selectedShowtimes = movie?.showtimes?.filter(
         (showtime) => showtime.showDate === selectedDate
@@ -252,7 +303,7 @@ function MovieDetailsPage() {
     if (reservationResult) {
 
         // Reservation accepted
-        if (reservationResult.success) {
+        if (reservationStatus === "CONFIRMED") {
             return (
                 <div className="booking-result">
 
@@ -263,7 +314,11 @@ function MovieDetailsPage() {
                         <h2>Booking Confirmed!</h2>
 
                         <p className="result-message">
-                            {reservationResult.message}
+                            Your reservation has been confirmed by the cinema.
+                        </p>
+
+                        <p className="booking-status">
+                            Status: {reservationStatus}
                         </p>
 
                         <div className="booking-details">
@@ -318,6 +373,30 @@ function MovieDetailsPage() {
 
                     </div>
 
+                </div>
+            );
+        }
+
+        // Reservation is still being processed
+        if (reservationStatus === "PENDING") {
+            return (
+                <div className="booking-result">
+                    <div className="booking-success">
+
+                        <div className="booking-result-icon">...</div>
+
+                        <h2>Booking Processing</h2>
+
+                        <p className="result-message">
+                            Your reservation request has been sent.
+                            Waiting for cinema confirmation...
+                        </p>
+
+                        <p>
+                            Booking Reference: {reservationResult.bookingReference}
+                        </p>
+
+                    </div>
                 </div>
             );
         }

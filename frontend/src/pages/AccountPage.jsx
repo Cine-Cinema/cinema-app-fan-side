@@ -91,6 +91,32 @@ function AccountPage() {
 
     }, [location.state]);
 
+    // Automatically refresh tickets every 5 seconds
+    useEffect(() => {
+
+        const fetchLatestTickets = async () => {
+            try {
+                const response = await getMyTickets();
+
+                setTickets(response);
+
+                setTicketsError("");
+
+            } catch (err) {
+                console.error("Unable to refresh tickets:", err);
+            }
+        };
+
+        // Fetch immediately
+        fetchLatestTickets();
+
+        // Continue refreshing even after confirmation
+        const intervalId = setInterval(fetchLatestTickets, 5000);
+
+        return () => clearInterval(intervalId);
+
+    }, []);
+
     // Update fan details
     async function handleUpdate(event) {
         event.preventDefault();
@@ -327,7 +353,7 @@ function AccountPage() {
                                 <h3>No tickets yet</h3>
 
                                 <p>
-                                    Your confirmed cinema bookings will appear here.
+                                    Your reservations will appear here.
                                 </p>
 
                                 <Link to="/movies" className="browse-movies-button">
@@ -367,9 +393,13 @@ function AccountPage() {
                                             {/* Movie poster */}
                                             {ticket.posterUrl ? (
                                                 <img
-                                                    src={ticket.posterUrl}
+                                                    src={`http://10.20.11.179:8082${ticket.posterUrl}`}
                                                     alt={ticket.movieTitle}
                                                     className="ticket-poster"
+                                                    onError={(e) => {
+                                                        e.currentTarget.src =
+                                                            "https://placehold.co/400x550?text=No+Poster";
+                                                    }}
                                                 />
                                             ) : (
                                                 <div className="ticket-poster-placeholder">
@@ -383,9 +413,9 @@ function AccountPage() {
                                                 <div className="ticket-heading">
                                                     <h3>{ticket.movieTitle}</h3>
 
-                                                    <span className="ticket-status">
-                                    {ticket.status}
-                                </span>
+                                                    <span className={`ticket-status ${ticket.status?.toLowerCase()}`}>
+                                                        {ticket.status}
+                                                    </span>
                                                 </div>
 
                                                 <p>
@@ -403,13 +433,23 @@ function AccountPage() {
 
                                                 <p>
                                                     <strong>Seats:</strong>{" "}
-                                                    {ticket.seatNumbers.join(", ")}
+                                                    {/* Prevents errors if an older reservation has no associated seat records.*/}
+                                                    {ticket.seatNumbers?.length > 0
+                                                        ? ticket.seatNumbers.join(", ")
+                                                        : "Not available"}
                                                 </p>
 
                                                 <p>
                                                     <strong>Total amount:</strong>{" "}
                                                     LKR {Number(ticket.totalAmount).toLocaleString("en-LK")}
                                                 </p>
+
+                                                {ticket.status === "REJECTED" && (
+                                                    <p className="ticket-rejection-reason">
+                                                        <strong>Rejection reason:</strong>{" "}
+                                                        {ticket.rejectionReason || "No reason provided."}
+                                                    </p>
+                                                )}
 
                                             </div>
 

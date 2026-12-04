@@ -208,7 +208,8 @@ public class ReservationService {
                             showtime.getShowTime(),
                             seatNumbers,
                             reservation.getTotalAmount(),
-                            reservation.getStatus()
+                            reservation.getStatus(),
+                            reservation.getRejectionReason()
                     );
 
                 })

@@ -16,6 +16,7 @@ public class TicketResponse {
     private List<Integer> seatNumbers;
     private BigDecimal totalAmount;
     private String status;
+    private String rejectionReason;
 
     public TicketResponse(
             UUID bookingReference,
@@ -25,7 +26,8 @@ public class TicketResponse {
             LocalTime showTime,
             List<Integer> seatNumbers,
             BigDecimal totalAmount,
-            String status
+            String status,
+            String rejectionReason
     ) {
         this.bookingReference = bookingReference;
         this.movieTitle = movieTitle;
@@ -35,6 +37,7 @@ public class TicketResponse {
         this.seatNumbers = seatNumbers;
         this.totalAmount = totalAmount;
         this.status = status;
+        this.rejectionReason = rejectionReason;
     }
 
     public UUID getBookingReference() {
@@ -67,5 +70,9 @@ public class TicketResponse {
 
     public String getStatus() {
         return status;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
     }
 }

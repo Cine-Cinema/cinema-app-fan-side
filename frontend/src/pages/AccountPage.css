@@ -500,3 +500,59 @@
         flex-direction: column;
     }
 }
+
+/* Reservation status labels */
+
+.ticket-status {
+    display: inline-block;
+    padding: 6px 13px;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/*The three reservation statuses*/
+
+/* Pending status - Orange */
+.ticket-status.pending {
+    background: #fff3cd;
+    color: #9a6700;
+}
+
+/* Confirmed status - Green */
+.ticket-status.confirmed {
+    background: #d1f7df;
+    color: #16834a;
+}
+
+/* Rejected status - Red */
+.ticket-status.rejected {
+    background: #ffe0e0;
+    color: #c62828;
+}
+
+/* Cancelled booking */
+.ticket-status.cancelled {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+/*Style the rejection reason*/
+
+/* Rejection reason */
+
+.ticket-rejection-reason {
+    margin-top: 12px !important;
+    padding: 10px 12px;
+
+    background: #fff0f0;
+    border-left: 3px solid #e53935;
+    border-radius: 5px;
+
+    color: #b71c1c;
+    font-size: 13px;
+    line-height: 1.5;
+}
