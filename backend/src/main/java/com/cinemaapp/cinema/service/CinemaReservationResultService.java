@@ -14,14 +14,11 @@ import java.util.UUID;
 public class CinemaReservationResultService {
 
     private final ReservationRepository reservationRepository;
-    private final ReservationSeatRepository reservationSeatRepository;
 
     public CinemaReservationResultService(
-            ReservationRepository reservationRepository,
-            ReservationSeatRepository reservationSeatRepository
+            ReservationRepository reservationRepository
     ) {
         this.reservationRepository = reservationRepository;
-        this.reservationSeatRepository = reservationSeatRepository;
     }
 
     @Transactional
@@ -38,11 +35,6 @@ public class CinemaReservationResultService {
 
         if ("REJECTED".equals(result.getStatus())) {
             reservation.setRejectionReason(result.getReason());
-
-            // Delete the seats associated with this rejected reservation
-            reservationSeatRepository.deleteAll(
-                    reservationSeatRepository.findByReservation_Id(reservationId)
-            );
         }
 
         reservationRepository.save(reservation);

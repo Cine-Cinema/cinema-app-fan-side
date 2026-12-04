@@ -172,13 +172,10 @@ public class ReservationService {
     @Transactional(readOnly = true)
     public List<TicketResponse> getMyTickets(String email) {
 
-        // 1. Retrieve the fan's confirmed reservations
+        // 1. Retrieve the fan's reservations
         List<Reservation> reservations =
                 reservationRepository
-                        .findByFanEmailAndStatusOrderByCreatedAtDesc(
-                                email,
-                                "CONFIRMED"
-                        );
+                        .findByFanEmailOrderByCreatedAtDesc(email);
 
         // 2. Convert each reservation into a ticket response
         return reservations.stream()

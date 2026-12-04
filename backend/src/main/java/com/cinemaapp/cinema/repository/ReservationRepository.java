@@ -23,4 +23,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             Long showtimeId,
             String status
     );
+
+    // Get all reservations belonging to a particular fan
+    List<Reservation> findByFanEmailOrderByCreatedAtDesc(String email);
 }
