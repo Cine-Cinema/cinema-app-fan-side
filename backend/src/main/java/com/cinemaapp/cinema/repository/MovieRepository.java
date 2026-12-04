@@ -14,4 +14,7 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
 
     // Find a movie using its cinema-side movie ID
     Movie findByCinemaMovieId(Long cinemaMovieId);
+
+    // Find only visible movies
+    List<Movie> findByVisibleTrue();
 }

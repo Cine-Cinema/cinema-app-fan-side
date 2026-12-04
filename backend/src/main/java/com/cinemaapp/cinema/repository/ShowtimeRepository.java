@@ -26,6 +26,8 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
             LocalDate showDate
     );
 
-//    // Find a showtime using its cinema-side ID
-//    List<Showtime> findBYCinemaShowtimeId(Long cinemaShowtimeId);
+
+    // Get all active showtimes
+    List<Showtime> findByActiveTrue();
+
 }

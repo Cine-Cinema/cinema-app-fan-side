@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 @Service
@@ -36,13 +35,16 @@ public class MovieService {
             title = title.trim();
         }
 
-        // Get matching movies from the movies table
+        // Get only visible matching movies from the movies table
         List<Movie> movies;
 
         if (title.isEmpty()) {
-            movies = movieRepository.findAll();
+            movies = movieRepository.findByVisibleTrue();
         } else {
-            movies = movieRepository.findByTitleContainingIgnoreCase(title);
+            movies = movieRepository.findByTitleContainingIgnoreCase(title)
+                    .stream()
+                    .filter(movie -> Boolean.TRUE.equals(movie.getVisible()))
+                    .toList();
         }
 
         // Store the movie responses
@@ -104,15 +106,14 @@ public class MovieService {
         return movieResponses;
     }
 
-
     // Get details of a particular movie
     public MovieSearchResponse getMovieDetails(Long movieId) {
 
         // Find the movie using its local database ID
         Movie movie = movieRepository.findById(movieId).orElse(null);
 
-        // Check whether the movie exists
-        if (movie == null) {
+        // Check whether the movie exists and is visible and prevents users from opening a hidden movie through its direct URL
+        if (movie == null || !Boolean.TRUE.equals(movie.getVisible())) {
             return null;
         }
 

@@ -4,9 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import com.cinemaapp.cinema.grpc.generated.CatalogServiceGrpc;
 import org.springframework.grpc.client.ImportGrpcClients;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-
+@EnableScheduling
 // Find the generated CatalogServiceBlockingStub
 // Create a client for it
 // Connect it to the channel named cinema

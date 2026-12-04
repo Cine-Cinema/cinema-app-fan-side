@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 @Service
 public class CatalogSynchronizationService {
@@ -109,6 +110,25 @@ public class CatalogSynchronizationService {
 
             // Save the showtime.
             showtimeRepository.save(showtime);
+
+            // Check whether the showtime is still running or upcoming.
+            LocalDateTime showtimeStart = LocalDateTime.of(
+                    showtime.getShowDate(),
+                    showtime.getShowTime()
+            );
+
+            LocalDateTime showtimeEnd = showtimeStart.plusMinutes(
+                    movie.getDurationMinutes()
+            );
+
+            // Make the movie visible if it has an active,
+            // running or upcoming showtime.
+            if (Boolean.TRUE.equals(showtime.getActive())
+                    && showtimeEnd.isAfter(LocalDateTime.now())) {
+
+                movie.setVisible(true);
+                movieRepository.save(movie);
+            }
         }
     }
 
