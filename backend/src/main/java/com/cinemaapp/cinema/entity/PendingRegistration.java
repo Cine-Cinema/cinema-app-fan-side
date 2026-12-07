@@ -29,6 +29,9 @@ public class PendingRegistration {
 
     private int failedAttempts = 0;
 
+    @Column(name = "last_otp_sent_at")
+    private LocalDateTime lastOtpSentAt;
+
     public PendingRegistration() {
     }
 
@@ -108,5 +111,13 @@ public class PendingRegistration {
 
     public void setFailedAttempts(int failedAttempts) {
         this.failedAttempts = failedAttempts;
+    }
+
+    public LocalDateTime getLastOtpSentAt() {
+        return lastOtpSentAt;
+    }
+
+    public void setLastOtpSentAt(LocalDateTime lastOtpSentAt) {
+        this.lastOtpSentAt = lastOtpSentAt;
     }
 }
