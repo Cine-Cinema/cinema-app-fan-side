@@ -24,20 +24,21 @@ export async function login(email, password) {
     return response;
 }
 
-// Register a new fan
+// Send registration OTP
 export async function registerFan(fullName, email, password, phone) {
-
-    return await apiRequest("/api/auth/register", {
+    return await apiRequest("/api/auth/send-otp", {
         method: "POST",
-        body: JSON.stringify({
-            fullName,
-            email,
-            password,
-            phone
-        }),
+        body: JSON.stringify({ fullName, email, password, phone }),
     });
 }
 
+// Verify registration OTP
+export async function verifyRegistrationOtp(email, otp) {
+    return await apiRequest("/api/auth/verify-otp", {
+        method: "POST",
+        body: JSON.stringify({ email, otp }),
+    });
+}
 // Logout fan
 export function logout() {
     sessionStorage.removeItem("token");

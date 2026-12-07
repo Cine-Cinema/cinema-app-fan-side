@@ -4,9 +4,9 @@ import com.cinemaapp.cinema.dto.AuthResponse;
 import com.cinemaapp.cinema.dto.LoginRequest;
 import com.cinemaapp.cinema.dto.RegisterRequest;
 import com.cinemaapp.cinema.dto.VerifyOtpRequest;
-import com.cinemaapp.cinema.entity.Fan;
 import com.cinemaapp.cinema.service.AuthService;
 import com.cinemaapp.cinema.service.RegistrationService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,9 +25,9 @@ public class AuthController {
         this.registrationService = registrationService;
     }
 
-    // Start registration and send OTP
-    @PostMapping("/register")
-    public ResponseEntity<String> registerFan(
+    // Send registration OTP
+    @PostMapping("/send-otp")
+    public ResponseEntity<String> sendOtp(
             @RequestBody RegisterRequest request
     ) {
 
@@ -50,13 +50,15 @@ public class AuthController {
         );
 
         return ResponseEntity.ok(
-                "Email verified successfully! Registration completed."
+                "Email verified! Registration completed successfully."
         );
     }
 
     // Fan Login
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> loginFan(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> loginFan(
+            @RequestBody LoginRequest request
+    ) {
 
         AuthResponse response = authService.loginFan(request);
 

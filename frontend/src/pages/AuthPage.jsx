@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { login, registerFan } from "../services/authService";
+import {
+    login,
+    registerFan,
+    verifyRegistrationOtp
+} from "../services/authService";
 
 import "./AuthPage.css";
 
@@ -18,6 +22,10 @@ function AuthPage() {
     const [emailError, setEmailError] = useState("");
     const [password, setPassword] = useState("");
     const [phone, setPhone] = useState("");
+
+    // OTP verification
+    const [isOtpStep, setIsOtpStep] = useState(false);
+    const [otp, setOtp] = useState("");
 
     // Show or hide password
     const [showPassword, setShowPassword] = useState(false);
@@ -70,13 +78,10 @@ function AuthPage() {
 
                 await registerFan(fullName, email, password, phone);
 
-                setSuccess("Account created successfully! Please sign in.");
+                setIsOtpStep(true);
+                setOtp("");
 
-                setActiveView("login");
-
-                setFullName("");
-                setPassword("");
-                setPhone("");
+                setSuccess("A verification OTP has been sent to your email.");
             }
 
         } catch (err) {
@@ -87,6 +92,42 @@ function AuthPage() {
 
             setLoading(false);
 
+        }
+    }
+
+    // Handle OTP verification
+    async function handleOtpSubmit(event) {
+
+        event.preventDefault();
+
+        setError("");
+        setSuccess("");
+
+        if (!/^\d{6}$/.test(otp)) {
+            setError("Please enter a valid 6-digit OTP.");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+
+            await verifyRegistrationOtp(email, otp);
+
+            setIsOtpStep(false);
+            setOtp("");
+            setActiveView("login");
+
+            setFullName("");
+            setPassword("");
+            setPhone("");
+
+            setSuccess("Email verified! Registration completed successfully. Please sign in.");
+
+        } catch (err) {
+            setError(err.message || "OTP verification failed.");
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -196,8 +237,81 @@ function AuthPage() {
                 {/* Authentication card */}
                 <section className="auth-card">
 
-                    {/* Forgot password page */}
-                    {isForgotPassword ? (
+                    {/* OTP Verification page */}
+                    {isOtpStep ? (
+
+                        <>
+                            <div className="form-heading">
+
+                                <h2>Verify your email</h2>
+
+                                <p>
+                                    We've sent a 6-digit verification code to
+                                    <strong> {email}</strong>.
+                                    Enter the code below to complete your registration.
+                                </p>
+
+                            </div>
+
+                            <form onSubmit={handleOtpSubmit}>
+
+                                <div className="form-group">
+
+                                    <label htmlFor="otp">
+                                        Verification code
+                                    </label>
+
+                                    <input
+                                        id="otp"
+                                        type="text"
+                                        placeholder="Enter 6-digit OTP"
+                                        value={otp}
+                                        onChange={(event) => {
+                                            const value = event.target.value.replace(/\D/g, "");
+                                            setOtp(value.slice(0, 6));
+                                        }}
+                                        maxLength={6}
+                                        inputMode="numeric"
+                                        autoComplete="one-time-code"
+                                        required
+                                    />
+
+                                </div>
+
+                                {error && (
+                                    <p className="form-error">{error}</p>
+                                )}
+
+                                {success && (
+                                    <p className="form-success">{success}</p>
+                                )}
+
+                                <button
+                                    type="submit"
+                                    className="submit-button"
+                                    disabled={loading}
+                                >
+                                    {loading ? "Verifying..." : "Verify email →"}
+                                </button>
+
+                            </form>
+
+                            <button
+                                type="button"
+                                className="back-to-login"
+                                onClick={() => {
+                                    setIsOtpStep(false);
+                                    setOtp("");
+                                    setError("");
+                                    setSuccess("");
+                                    setActiveView("register");
+                                }}
+                            >
+                                ← Back to Registration
+                            </button>
+                        </>
+
+                    ) : isForgotPassword ? (
 
                         <>
 
