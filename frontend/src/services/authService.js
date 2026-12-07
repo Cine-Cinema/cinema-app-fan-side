@@ -39,6 +39,15 @@ export async function verifyRegistrationOtp(email, otp) {
         body: JSON.stringify({ email, otp }),
     });
 }
+
+// Resend registration OTP
+export async function resendRegistrationOtp(email) {
+    return await apiRequest("/api/auth/resend-otp", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+    });
+}
+
 // Logout fan
 export function logout() {
     sessionStorage.removeItem("token");

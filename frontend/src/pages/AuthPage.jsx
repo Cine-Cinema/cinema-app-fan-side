@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
     login,
     registerFan,
-    verifyRegistrationOtp
+    verifyRegistrationOtp,
+    resendRegistrationOtp
 } from "../services/authService";
 
 import "./AuthPage.css";
@@ -27,6 +28,10 @@ function AuthPage() {
     const [isOtpStep, setIsOtpStep] = useState(false);
     const [otp, setOtp] = useState("");
 
+    // OTP resend countdown
+    const [resendCountdown, setResendCountdown] = useState(0);
+    const [resendLoading, setResendLoading] = useState(false);
+
     // Show or hide password
     const [showPassword, setShowPassword] = useState(false);
 
@@ -37,6 +42,23 @@ function AuthPage() {
 
     const isRegister = activeView === "register";
     const isForgotPassword = activeView === "forgot";
+
+    // OTP resend countdown timer
+    useEffect(() => {
+
+        if (!isOtpStep || resendCountdown === 0) {
+            return;
+        }
+
+        const timer = setInterval(() => {
+            setResendCountdown((previous) =>
+                Math.max(previous - 1, 0)
+            );
+        }, 1000);
+
+        return () => clearInterval(timer);
+
+    }, [isOtpStep, resendCountdown > 0]);
 
     // Switch between login, registration and forgot password
     function handleViewChange(view) {
@@ -80,7 +102,7 @@ function AuthPage() {
 
                 setIsOtpStep(true);
                 setOtp("");
-
+                setResendCountdown(60);     // This starts the 60-second countdown immediately after the initial OTP is successfully sent.
                 setSuccess("A verification OTP has been sent to your email.");
             }
 
@@ -128,6 +150,32 @@ function AuthPage() {
             setError(err.message || "OTP verification failed.");
         } finally {
             setLoading(false);
+        }
+    }
+
+    // Handle OTP resend
+    async function handleResendOtp() {
+
+        setError("");
+        setSuccess("");
+        setResendLoading(true);
+
+        try {
+
+            await resendRegistrationOtp(email);
+
+            setOtp("");
+            setResendCountdown(60);
+            setSuccess("A new verification OTP has been sent to your email.");
+
+        } catch (err) {
+
+            setError(err.message || "Failed to resend OTP.");
+
+        } finally {
+
+            setResendLoading(false);
+
         }
     }
 
@@ -293,6 +341,29 @@ function AuthPage() {
                                 >
                                     {loading ? "Verifying..." : "Verify email →"}
                                 </button>
+
+                                <div className="resend-otp-section">
+
+                                    {resendCountdown > 0 ? (
+
+                                        <p>
+                                            Resend OTP in  <strong>{resendCountdown}s</strong>
+                                        </p>
+
+                                    ) : (
+
+                                        <button
+                                            type="button"
+                                            className="resend-otp-button"
+                                            onClick={handleResendOtp}
+                                            disabled={resendLoading || loading}
+                                        >
+                                            {resendLoading ? "Sending..." : "Resend OTP"}
+                                        </button>
+
+                                    )}
+
+                                </div>
 
                             </form>
 

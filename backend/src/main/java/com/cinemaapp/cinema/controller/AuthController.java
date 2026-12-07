@@ -6,6 +6,7 @@ import com.cinemaapp.cinema.dto.RegisterRequest;
 import com.cinemaapp.cinema.dto.VerifyOtpRequest;
 import com.cinemaapp.cinema.service.AuthService;
 import com.cinemaapp.cinema.service.RegistrationService;
+import com.cinemaapp.cinema.dto.ResendOtpRequest;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -51,6 +52,17 @@ public class AuthController {
 
         return ResponseEntity.ok(
                 "Email verified! Registration completed successfully."
+        );
+    }
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<String> resendOtp(
+            @RequestBody ResendOtpRequest request) {
+
+        registrationService.resendRegistrationOtp(request.getEmail());
+
+        return ResponseEntity.ok(
+                "A new OTP has been sent to your email."
         );
     }
 

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.cinemaapp.cinema.entity.Fan;
 
 import java.time.LocalDateTime;
+import java.time.Duration;
 
 @Service
 public class RegistrationService {
@@ -72,11 +73,65 @@ public class RegistrationService {
         pendingRegistration.setOtpHash(hashedOtp);
         pendingRegistration.setExpiresAt(expiryTime);
         pendingRegistration.setFailedAttempts(0);
+        pendingRegistration.setLastOtpSentAt(LocalDateTime.now());      // Records the time the OTP was sent
 
         pendingRegistrationRepository.save(pendingRegistration);
 
         // Send OTP email
         emailService.sendOtpEmail(email, otp);
+    }
+
+    // Resend OTP
+    public void resendRegistrationOtp(String email) {
+
+        email = email.trim().toLowerCase();
+
+        // Find the pending registration
+        PendingRegistration pendingRegistration =
+                pendingRegistrationRepository.findByEmail(email)
+                        .orElseThrow(() ->
+                                new RuntimeException("No pending registration found!")
+                        );
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // Check whether 60 seconds have passed
+        LocalDateTime nextAllowedTime =
+                pendingRegistration.getLastOtpSentAt().plusSeconds(60);
+
+        if (now.isBefore(nextAllowedTime)) {
+
+            long remainingSeconds =
+                    (long) Math.ceil(
+                            Duration.between(now, nextAllowedTime).toMillis() / 1000.0
+                    );
+
+            throw new RuntimeException(
+                    "Please wait " + remainingSeconds +
+                            " seconds before requesting another OTP."
+            );
+        }
+
+        // Generate a new OTP
+        String newOtp = otpService.generateOtp();
+
+        // Update the OTP hash
+        pendingRegistration.setOtpHash(otpService.hashOtp(newOtp));
+
+        // Reset expiry to 5 minutes
+        pendingRegistration.setExpiresAt(now.plusMinutes(5));
+
+        // Reset failed attempts
+        pendingRegistration.setFailedAttempts(0);
+
+        // Update the last OTP sent time
+        pendingRegistration.setLastOtpSentAt(now);
+
+        // Save updated registration
+        pendingRegistrationRepository.save(pendingRegistration);
+
+        // Send the new OTP email
+        emailService.sendOtpEmail(email, newOtp);
     }
 
     // Verify OTP and complete registration
