@@ -147,7 +147,11 @@ function AuthPage() {
             setSuccess("Email verified! Registration completed successfully. Please sign in.");
 
         } catch (err) {
-            setError(err.message || "OTP verification failed.");
+            if (err.message.toLowerCase().includes("incorrect")) {
+                setError("Incorrect OTP. Please try again.");
+            } else {
+                setError(err.message || "OTP verification failed.");
+            }
         } finally {
             setLoading(false);
         }
@@ -169,13 +173,10 @@ function AuthPage() {
             setSuccess("A new verification OTP has been sent to your email.");
 
         } catch (err) {
-
             setError(err.message || "Failed to resend OTP.");
 
         } finally {
-
             setResendLoading(false);
-
         }
     }
 

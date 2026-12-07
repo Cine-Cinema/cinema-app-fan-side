@@ -4,9 +4,11 @@ import com.cinemaapp.cinema.dto.RegisterRequest;
 import com.cinemaapp.cinema.entity.PendingRegistration;
 import com.cinemaapp.cinema.repository.FanRepository;
 import com.cinemaapp.cinema.repository.PendingRegistrationRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.cinemaapp.cinema.entity.Fan;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.time.Duration;
@@ -148,9 +150,6 @@ public class RegistrationService {
 
         // Check whether OTP has expired
         if (LocalDateTime.now().isAfter(pendingRegistration.getExpiresAt())) {
-
-            pendingRegistrationRepository.delete(pendingRegistration);
-
             throw new RuntimeException("OTP has expired. Please register again.");
         }
 
@@ -161,11 +160,7 @@ public class RegistrationService {
             );
         }
 
-        // Verify entered OTP
-        if (!otpService.verifyOtp(
-                enteredOtp,
-                pendingRegistration.getOtpHash()
-        )) {
+        if (!otpService.verifyOtp(enteredOtp, pendingRegistration.getOtpHash())) {
 
             pendingRegistration.setFailedAttempts(
                     pendingRegistration.getFailedAttempts() + 1
@@ -173,7 +168,10 @@ public class RegistrationService {
 
             pendingRegistrationRepository.save(pendingRegistration);
 
-            throw new RuntimeException("Invalid OTP!");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Incorrect OTP. Please try again."
+            );
         }
 
         // Check whether the email has already been registered

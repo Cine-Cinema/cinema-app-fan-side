@@ -21,11 +21,19 @@ async function apiRequest(endpoint, options = {}) {
 
     // Handle unsuccessful responses
     if (!response.ok) {
-        const errorText = await response.text();
 
-        throw new Error(
-            errorText || `Request failed: ${response.status}`
-        );
+        const errorData = await response.json().catch(() => null);
+
+        const errorMessage =
+            errorData?.message ||
+            errorData?.detail ||
+            (
+                endpoint === "/api/auth/verify-otp" && response.status === 400
+                    ? "Incorrect OTP. Please try again."
+                    : `Request failed: ${response.status}`
+            );
+
+        throw new Error(errorMessage);
     }
 
     // Handle responses without a body

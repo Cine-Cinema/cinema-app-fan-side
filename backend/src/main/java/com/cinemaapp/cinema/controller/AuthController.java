@@ -50,6 +50,7 @@ public class AuthController {
                 request.getOtp()
         );
 
+
         return ResponseEntity.ok(
                 "Email verified! Registration completed successfully."
         );
