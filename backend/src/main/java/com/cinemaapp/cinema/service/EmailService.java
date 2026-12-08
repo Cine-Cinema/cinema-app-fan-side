@@ -38,4 +38,26 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    // Password reset-email
+    public void sendPasswordResetEmail(String recipientEmail, String resetLink) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo(recipientEmail);
+        message.setSubject("Movio - Reset Your Password");
+
+        message.setText(
+                "Hello,\n\n" +
+                        "We received a request to reset your Movio account password.\n\n" +
+                        "Click the link below to reset your password:\n\n" +
+                        resetLink + "\n\n" +
+                        "This link will expire in 15 minutes and can only be used once.\n\n" +
+                        "If you did not request a password reset, you can ignore this email.\n\n" +
+                        "Regards,\n" +
+                        "Movio Team"
+        );
+
+        mailSender.send(message);
+    }
 }

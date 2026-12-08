@@ -11,19 +11,26 @@ import com.cinemaapp.cinema.dto.ResendOtpRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.cinemaapp.cinema.dto.ForgotPasswordRequest;
+import com.cinemaapp.cinema.service.PasswordResetService;
+import com.cinemaapp.cinema.dto.ResetPasswordRequest;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
     private final RegistrationService registrationService;
+    private final PasswordResetService passwordResetService;
 
     public AuthController(
             AuthService authService,
-            RegistrationService registrationService
+            RegistrationService registrationService,
+            PasswordResetService passwordResetService
     ) {
         this.authService = authService;
         this.registrationService = registrationService;
+        this.passwordResetService = passwordResetService;
     }
 
     // Send registration OTP
@@ -76,5 +83,34 @@ public class AuthController {
         AuthResponse response = authService.loginFan(request);
 
         return ResponseEntity.ok(response);
+    }
+
+    // Send password reset link
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(
+            @RequestBody ForgotPasswordRequest request
+    ) {
+
+        passwordResetService.sendResetLink(request.getEmail());
+
+        return ResponseEntity.ok(
+                "If an account exists with that email, a password reset link has been sent."
+        );
+    }
+
+    // Reset fan password
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(
+            @RequestBody ResetPasswordRequest request
+    ) {
+
+        passwordResetService.resetPassword(
+                request.getToken(),
+                request.getNewPassword()
+        );
+
+        return ResponseEntity.ok(
+                "Password updated successfully. You can now log in."
+        );
     }
 }

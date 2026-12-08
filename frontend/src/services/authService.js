@@ -48,6 +48,27 @@ export async function resendRegistrationOtp(email) {
     });
 }
 
+// Send password reset link
+export async function forgotPassword(email) {
+
+    return await apiRequest("/api/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+    });
+}
+
+// Reset password using email link token
+export async function resetPassword(token, newPassword) {
+
+    return await apiRequest("/api/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({
+            token,
+            newPassword,
+        }),
+    });
+}
+
 // Logout fan
 export function logout() {
     sessionStorage.removeItem("token");

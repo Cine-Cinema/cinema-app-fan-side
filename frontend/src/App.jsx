@@ -6,6 +6,7 @@ import AccountPage from "./pages/AccountPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import MoviesPage from "./pages/MoviesPage.jsx";
 import MovieDetailsPage from "./pages/MovieDetailsPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 function App() {
 
@@ -13,6 +14,10 @@ function App() {
 
         <Routes>
             <Route path="/login" element={<AuthPage />} />
+
+            {/*Reset Password*/}
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+
             <Route element={<ProtectedRoute />}>
                 <Route path="/account" element={<AccountPage />} />
                 <Route path="/movies" element={<MoviesPage />} />

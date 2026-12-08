@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import {
     login,
     registerFan,
     verifyRegistrationOtp,
-    resendRegistrationOtp
+    resendRegistrationOtp,
+    forgotPassword
 } from "../services/authService";
 
 import "./AuthPage.css";
@@ -13,6 +14,7 @@ import "./AuthPage.css";
 function AuthPage() {
 
     const navigate = useNavigate();
+    const location = useLocation();
 
     // Controls which page is displayed
     const [activeView, setActiveView] = useState("login");
@@ -38,7 +40,9 @@ function AuthPage() {
     // Loading and messages
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+    const [success, setSuccess] = useState(
+        location.state?.message || ""
+    );
 
     const isRegister = activeView === "register";
     const isForgotPassword = activeView === "forgot";
@@ -196,9 +200,25 @@ function AuthPage() {
         }
 
         setEmailError("");
+        setLoading(true);
 
-        // Backend password-reset API will be connected here.
-        setError("Password reset functionality will be available after connecting the backend.");
+        try {
+
+            await forgotPassword(email);
+
+            setSuccess(
+                "If an account exists with that email, a password reset link has been sent. Please check your inbox."
+            );
+
+        } catch (err) {
+
+            setError(err.message || "Failed to send password reset link.");
+
+        } finally {
+
+            setLoading(false);
+
+        }
     }
 
     return (
@@ -437,8 +457,9 @@ function AuthPage() {
                                 <button
                                     type="submit"
                                     className="submit-button"
+                                    disabled={loading}
                                 >
-                                    Send reset link →
+                                    {loading ? "Sending..." : "Send reset link →"}
                                 </button>
 
                             </form>
