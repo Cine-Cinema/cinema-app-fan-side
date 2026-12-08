@@ -6,8 +6,10 @@ import com.cinemaapp.cinema.entity.Showtime;
 import com.cinemaapp.cinema.repository.MovieRepository;
 import com.cinemaapp.cinema.repository.ShowtimeRepository;
 import org.springframework.stereotype.Service;
+import com.cinemaapp.cinema.dto.ChatbotMovieContext;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -161,5 +163,61 @@ public class MovieService {
                 movie.getPosterUrl(),
                 movieShowtimes
         );
+    }
+
+    // Get movie information for the chatbot
+    public List<ChatbotMovieContext> getMoviesForChatbot() {
+
+        // Get all visible movies with their active showtimes
+        List<MovieSearchResponse> movies =
+                searchMovies(null, null);
+
+        List<ChatbotMovieContext> chatbotMovies =
+                new ArrayList<>();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        for (MovieSearchResponse movie : movies) {
+
+            List<ChatbotMovieContext.ChatbotShowtimeContext> chatbotShowtimes =
+                    new ArrayList<>();
+
+            if (movie.getShowtimes() != null) {
+
+                for (MovieSearchResponse.ShowtimeInfo showtime : movie.getShowtimes()) {
+
+                    LocalDateTime showtimeDateTime =
+                            LocalDateTime.of(
+                                    showtime.getShowDate(),
+                                    showtime.getShowTime()
+                            );
+
+                    // Include only upcoming showtimes
+                    if (showtimeDateTime.isAfter(now)) {
+
+                        chatbotShowtimes.add(
+                                new ChatbotMovieContext.ChatbotShowtimeContext(
+                                        showtime.getShowtimeId(),
+                                        showtime.getShowDate(),
+                                        showtime.getShowTime(),
+                                        showtime.getPrice()
+                                )
+                        );
+                    }
+                }
+            }
+
+            // Create the chatbot movie DTO
+            chatbotMovies.add(
+                    new ChatbotMovieContext(
+                            movie.getMovieId(),
+                            movie.getTitle(),
+                            movie.getDescription(),
+                            chatbotShowtimes
+                    )
+            );
+        }
+
+        return chatbotMovies;
     }
 }

@@ -1,8 +1,9 @@
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import { sendChatMessage } from "../services/chatbotService";
 import "./Chatbot.css";
 
 function Chatbot() {
-
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState([
         {
@@ -13,17 +14,67 @@ function Chatbot() {
 
     const [input, setInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    // Send user message to the backend
+    const handleSendMessage = async () => {
+        const userMessage = input.trim();
+        if (!userMessage || isLoading) {
+            return;
+        }
+        // Display user's message
+        setMessages(previousMessages => [
+            ...previousMessages,
+            {
+                role: "user",
+                content: userMessage
+            }
+        ]);
+
+        setInput("");
+        setIsLoading(true);
+
+        try {
+            const reply = await sendChatMessage(userMessage);
+            // Display AI response
+            setMessages(previousMessages => [
+                ...previousMessages,
+                {
+                    role: "assistant",
+                    content: reply
+                }
+            ]);
+        } catch (error) {
+            setMessages(previousMessages => [
+                ...previousMessages,
+                {
+                    role: "assistant",
+                    content: error.message || "Sorry, something went wrong. Please try again."
+                }
+            ]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // Send message when Enter is pressed
+    const handleKeyDown = (event) => {
+
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            handleSendMessage();
+        }
+    };
 
     return (
         <div className="chatbot-container">
-            {/* Chatbot floating button */}
+            {/* Floating assistant button */}
             <button
                 className="chatbot-toggle"
                 onClick={() => setIsOpen(!isOpen)}
+                aria-label="Open Movio Assistant"
             >
                 {isOpen ? "✕" : "💬"}
             </button>
-            {/* Chat window */}
+            {/* Chat panel */}
             {isOpen && (
                 <div className="chatbot-window">
                     {/* Header */}
@@ -34,11 +85,11 @@ function Chatbot() {
                         </div>
                         <button
                             onClick={() => setIsOpen(false)}
+                            aria-label="Close chatbot"
                         >
                             ✕
                         </button>
                     </div>
-
                     {/* Messages */}
                     <div className="chatbot-messages">
                         {messages.map((message, index) => (
@@ -46,25 +97,39 @@ function Chatbot() {
                                 key={index}
                                 className={`chatbot-message ${message.role}`}
                             >
-                                {message.content}
+                                {message.role === "assistant" ? (
+                                    <ReactMarkdown>
+                                        {message.content}
+                                    </ReactMarkdown>
+                                ) : (
+                                    message.content
+                                )}
                             </div>
                         ))}
+                        {/* Animated typing indicator */}
                         {isLoading && (
-                            <div className="chatbot-message assistant">
-                                Typing...
+                            <div className="chatbot-message assistant typing-indicator">
+                                <span></span>
+                                <span></span>
+                                <span></span>
                             </div>
                         )}
                     </div>
-
-                    {/* Input */}
+                    {/* Message input */}
                     <div className="chatbot-input-area">
                         <input
                             type="text"
-                            placeholder="Ask me anything..."
+                            placeholder="Ask Movio Assistant..."
                             value={input}
-                            onChange={(e) => setInput(e.target.value)}
+                            onChange={(event) => setInput(event.target.value)}
+                            onKeyDown={handleKeyDown}
+                            disabled={isLoading}
                         />
-                        <button>
+                        <button
+                            onClick={handleSendMessage}
+                            disabled={isLoading || !input.trim()}
+                            aria-label="Send message"
+                        >
                             ➤
                         </button>
                     </div>
