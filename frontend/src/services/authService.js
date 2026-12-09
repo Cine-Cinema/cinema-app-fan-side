@@ -15,6 +15,9 @@ export async function login(email, password) {
     // Save JWT token after successful login
     sessionStorage.setItem("token", response.token);
 
+    // Save refresh token
+    sessionStorage.setItem("refreshToken", response.refreshToken);
+
     // Save logged-in user's details
     sessionStorage.setItem("user", JSON.stringify({
         fullName: response.fullName,
@@ -70,9 +73,23 @@ export async function resetPassword(token, newPassword) {
 }
 
 // Logout fan
-export function logout() {
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("user");
+export async function logout() {
+
+    const refreshToken = sessionStorage.getItem("refreshToken");
+
+    try {
+        if (refreshToken) {
+            await apiRequest("/api/auth/logout", {
+                method: "POST",
+                body: JSON.stringify({ refreshToken }),
+            });
+        }
+    } finally {
+        // Clear locally stored authentication data
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("refreshToken");
+        sessionStorage.removeItem("user");
+    }
 }
 
 // Check whether user is logged in
