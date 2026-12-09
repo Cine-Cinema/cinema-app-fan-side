@@ -89,6 +89,9 @@ export async function logout() {
         sessionStorage.removeItem("token");
         sessionStorage.removeItem("refreshToken");
         sessionStorage.removeItem("user");
+
+        // Clear chatbot conversation
+        window.dispatchEvent(new Event("chatbot-reset"));
     }
 }
 

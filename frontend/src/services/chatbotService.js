@@ -9,5 +9,5 @@ export async function sendChatMessage(message) {
         })
     });
 
-    return response.reply;
+    return response;
 }

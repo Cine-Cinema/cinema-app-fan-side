@@ -1,19 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { sendChatMessage } from "../services/chatbotService";
 import "./Chatbot.css";
 
 function Chatbot() {
     const [isOpen, setIsOpen] = useState(false);
-    const [messages, setMessages] = useState([
-        {
-            role: "assistant",
-            content: "Hello! 👋 Welcome to Movio. I'm your Movio Assistant. How can I help you today?"
-        }
-    ]);
+        const [messages, setMessages] = useState([
+            {
+                role: "assistant",
+                content: "Hello! 👋 Welcome to Movio. I'm your Movio Assistant. How can I help you today?",
+                type: "TEXT",
+                data: {}
+            }
+        ]);
 
-    const [input, setInput] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
+        const [input, setInput] = useState("");
+        const [isLoading, setIsLoading] = useState(false);
+
+        // Reset conversation when the user logs out
+        useEffect(() => {
+            const resetChatbot = () => {
+                setMessages([
+                    {
+                        role: "assistant",
+                        content: "Hello! 👋 Welcome to Movio. I'm your Movio Assistant. How can I help you today?",
+                        type: "TEXT",
+                        data: {}
+                    }
+                ]);
+                setInput("");
+            };
+            window.addEventListener("chatbot-reset", resetChatbot);
+            return () => {
+                window.removeEventListener("chatbot-reset", resetChatbot);
+            };
+        }, []);
+
     // Send user message to the backend
     const handleSendMessage = async () => {
         const userMessage = input.trim();
@@ -33,13 +55,19 @@ function Chatbot() {
         setIsLoading(true);
 
         try {
-            const reply = await sendChatMessage(userMessage);
-            // Display AI response
+            const response = await sendChatMessage(userMessage);
+
             setMessages(previousMessages => [
                 ...previousMessages,
                 {
+                    // Identifies the message as an assistant message.
                     role: "assistant",
-                    content: reply
+                    // Stores the chatbot's text.
+                    content: response.message,
+                    // Identifies the response type.
+                    type: response.type,
+                    // Stores additional information for interactive components.
+                    data: response.data
                 }
             ]);
         } catch (error) {

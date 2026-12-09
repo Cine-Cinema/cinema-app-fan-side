@@ -1,5 +1,6 @@
 package com.cinemaapp.cinema.controller;
 
+import com.cinemaapp.cinema.dto.ChatbotResponse;
 import com.cinemaapp.cinema.service.GroqChatService;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +17,7 @@ public class ChatbotController {
     }
 
     @PostMapping
-    public Map<String, String> chat(@RequestBody Map<String, String> request) {
+    public ChatbotResponse chat(@RequestBody Map<String, String> request) {
 
         String userMessage = request.get("message");
 
@@ -26,6 +27,10 @@ public class ChatbotController {
 
         String reply = groqChatService.sendMessage(userMessage);
 
-        return Map.of("reply", reply);
+        return new ChatbotResponse(
+                "TEXT",
+                reply,
+                Map.of()
+        );
     }
 }
