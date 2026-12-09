@@ -1,5 +1,6 @@
 package com.cinemaapp.cinema.controller;
 
+import com.cinemaapp.cinema.dto.ChatbotRequest;
 import com.cinemaapp.cinema.dto.ChatbotResponse;
 import com.cinemaapp.cinema.service.GroqChatService;
 import org.springframework.web.bind.annotation.*;
@@ -17,15 +18,18 @@ public class ChatbotController {
     }
 
     @PostMapping
-    public ChatbotResponse chat(@RequestBody Map<String, String> request) {
+    public ChatbotResponse chat(@RequestBody ChatbotRequest request) {
 
-        String userMessage = request.get("message");
+        String userMessage = request.getMessage();
 
         if (userMessage == null || userMessage.isBlank()) {
             throw new IllegalArgumentException("Message cannot be empty");
         }
 
-        String reply = groqChatService.sendMessage(userMessage);
+        String reply = groqChatService.sendMessage(
+                userMessage,
+                request.getHistory()
+        );
 
         return new ChatbotResponse(
                 "TEXT",
