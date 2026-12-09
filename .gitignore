@@ -1,0 +1,3 @@
+
+# Local Docker environment variables
+.env.docker

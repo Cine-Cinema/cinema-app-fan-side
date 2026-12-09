@@ -14,11 +14,18 @@ public class AuthService {
     private final FanRepository fanRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
-    public AuthService(FanRepository fanRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(
+            FanRepository fanRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            RefreshTokenService refreshTokenService) {
+
         this.fanRepository = fanRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     // Fan Registration
@@ -56,14 +63,45 @@ public class AuthService {
             throw new RuntimeException("Invalid email or password");
         }
 
-        // Generate JWT token
+        // Generate access token
         String token = jwtService.generateToken(fan.getEmail());
 
-        // Return authentication response
+        // Generate refresh token
+        String refreshToken = refreshTokenService.createRefreshToken(fan);
+
+        // Return both tokens
         return new AuthResponse(
                 token,
+                refreshToken,
                 fan.getEmail(),
                 fan.getFullName()
         );
+    }
+
+    // Refresh access token
+    public AuthResponse refreshAccessToken(String rawRefreshToken) {
+
+        // Validate and rotate the refresh token
+        RefreshTokenService.RotationResult result =
+                refreshTokenService.rotateRefreshToken(rawRefreshToken);
+
+        Fan fan = result.fan();
+
+        // Generate a new access token
+        String newAccessToken = jwtService.generateToken(fan.getEmail());
+
+        // Return the new access token and refresh token
+        return new AuthResponse(
+                newAccessToken,
+                result.refreshToken(),
+                fan.getEmail(),
+                fan.getFullName()
+        );
+    }
+
+    // Fan Logout
+    public void logoutFan(String rawRefreshToken) {
+
+        refreshTokenService.revokeRefreshToken(rawRefreshToken);
     }
 }

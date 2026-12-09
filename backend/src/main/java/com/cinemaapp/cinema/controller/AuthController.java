@@ -7,6 +7,7 @@ import com.cinemaapp.cinema.dto.VerifyOtpRequest;
 import com.cinemaapp.cinema.service.AuthService;
 import com.cinemaapp.cinema.service.RegistrationService;
 import com.cinemaapp.cinema.dto.ResendOtpRequest;
+import com.cinemaapp.cinema.dto.RefreshTokenRequest;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -83,6 +84,26 @@ public class AuthController {
         AuthResponse response = authService.loginFan(request);
 
         return ResponseEntity.ok(response);
+    }
+
+    // Refresh access token
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refreshToken(
+            @RequestBody RefreshTokenRequest request
+    ) {
+        AuthResponse response = authService.refreshAccessToken(
+                request.getRefreshToken()
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    // Fan Logout
+    @PostMapping("/logout")
+    public ResponseEntity<String> logoutFan(
+            @RequestBody RefreshTokenRequest request
+    ) {
+        authService.logoutFan(request.getRefreshToken());
+        return ResponseEntity.ok("Logged out successfully.");
     }
 
     // Send password reset link
