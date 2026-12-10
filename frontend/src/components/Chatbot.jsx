@@ -55,7 +55,12 @@ function Chatbot() {
         setIsLoading(true);
 
         try {
-            const response = await sendChatMessage(userMessage);
+            const history = messages.map(message => ({
+                role: message.role,
+                content: message.content
+            }));
+
+            const response = await sendChatMessage(userMessage, history);
 
             setMessages(previousMessages => [
                 ...previousMessages,

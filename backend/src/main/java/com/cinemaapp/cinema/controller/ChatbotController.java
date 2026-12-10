@@ -22,6 +22,8 @@ public class ChatbotController {
 
         String userMessage = request.getMessage();
 
+        System.out.println("CHAT HISTORY RECEIVED: " + request.getHistory());
+
         if (userMessage == null || userMessage.isBlank()) {
             throw new IllegalArgumentException("Message cannot be empty");
         }

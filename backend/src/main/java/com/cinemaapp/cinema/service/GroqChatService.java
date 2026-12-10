@@ -132,14 +132,24 @@ public class GroqChatService {
             List<Map<String, String>> history
     ) {
 
+        System.out.println("========== CHATBOT DEBUG ==========");
+
+        System.out.println("History: " + history);
+
         if (history == null || history.isEmpty()) {
+            System.out.println("History is EMPTY");
             return null;
         }
 
         List<ChatbotMovieContext> movies =
                 movieService.getMoviesForChatbot();
 
-        // Search user messages from newest to oldest
+        System.out.println("Movies from database:");
+
+        for (ChatbotMovieContext movie : movies) {
+            System.out.println("Movie title: " + movie.getTitle());
+        }
+
         for (int i = history.size() - 1; i >= 0; i--) {
 
             Map<String, String> message = history.get(i);
@@ -147,21 +157,33 @@ public class GroqChatService {
             String role = message.get("role");
             String content = message.get("content");
 
-            // Consider only messages sent by the user
+            System.out.println("Checking role: " + role);
+            System.out.println("Checking content: " + content);
+
             if (!"user".equals(role) || content == null) {
                 continue;
             }
 
-            // Check whether the message mentions a movie title
             for (ChatbotMovieContext movie : movies) {
 
-                if (content.toLowerCase().contains(
-                        movie.getTitle().toLowerCase()
-                )) {
+                System.out.println(
+                        "Comparing: " + content + " WITH " + movie.getTitle()
+                );
+
+                String movieTitle = movie.getTitle()
+                        .toLowerCase()
+                        .replaceAll("\\b\\d{4}\\b", "")
+                        .trim();
+
+                if (content.toLowerCase().contains(movieTitle)) {
+                    System.out.println("MATCH FOUND: " + movie.getTitle());
                     return movie;
                 }
             }
         }
+
+        System.out.println("NO MATCH FOUND");
+        System.out.println("===================================");
 
         return null;
     }
