@@ -335,3 +335,20 @@
 .chatbot-options button.selected:hover {
     background-color: #6d28d9;
 }
+
+/* Give the seat-map message the full chatbot width */
+.chatbot-message.assistant:has(.chatbot-seat-container) {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.chatbot-seat-container {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.chatbot-seat-container .seat-map-container {
+    width: 100%;
+    max-width: 100%;
+}

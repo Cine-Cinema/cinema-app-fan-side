@@ -156,8 +156,8 @@ public class ReservationService {
         // 8. Return the pending response
         return new ReservationResponse(
                 true,
-                "PENDING",
                 "Your reservation request has been submitted. Waiting for confirmation.",
+                "PENDING",
                 savedReservation.getId(),
                 showtime.getMovieId(),
                 showtime.getId(),

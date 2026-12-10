@@ -1,0 +1,29 @@
+/* Make the reusable seat map larger */
+.seat-map-container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+/* Increase the seat grid width */
+.seat-map {
+    width: 100%;
+    max-width: 520px;
+    margin: 25px auto;
+    gap: 9px;
+}
+
+/* Increase individual seat size */
+.seat {
+    width: 100%;
+    min-height: 38px;
+    aspect-ratio: 1;
+    font-size: 12px;
+}
+
+/* Make the screen wider */
+.cinema-screen {
+    width: 85%;
+    max-width: 520px;
+    margin: 25px auto 35px;
+}
