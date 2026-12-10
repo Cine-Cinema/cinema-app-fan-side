@@ -47,6 +47,34 @@ function AuthPage() {
     const isRegister = activeView === "register";
     const isForgotPassword = activeView === "forgot";
 
+    // Password requirements
+    const passwordRequirements = [
+        {
+            label: "At least 8 characters",
+            test: password.length >= 8
+        },
+        {
+            label: "At least one uppercase letter",
+            test: /[A-Z]/.test(password)
+        },
+        {
+            label: "At least one lowercase letter",
+            test: /[a-z]/.test(password)
+        },
+        {
+            label: "At least one number",
+            test: /[0-9]/.test(password)
+        },
+        {
+            label: "At least one special character",
+            test: /[^A-Za-z0-9]/.test(password)
+        }
+    ];
+
+    const isPasswordValid = passwordRequirements.every(
+        (requirement) => requirement.test
+    );
+
     // OTP resend countdown timer
     useEffect(() => {
 
@@ -79,6 +107,12 @@ function AuthPage() {
     async function handleSubmit(event) {
 
         event.preventDefault();
+
+        // Check password requirements during registration
+        if (activeView === "register" && !isPasswordValid) {
+            setError("Please meet all password requirements.");
+            return;
+        }
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -652,6 +686,30 @@ function AuthPage() {
 
                                     </div>
 
+                                    {/* Password requirements - registration only */}
+                                    {isRegister && (
+                                        <div className="password-requirements">
+
+                                            {passwordRequirements.map((requirement, index) => (
+                                                <p
+                                                    key={index}
+                                                    className={
+                                                        requirement.test
+                                                            ? "password-requirement valid"
+                                                            : "password-requirement invalid"
+                                                    }
+                                                >
+                                                    <span>
+                                                        {requirement.test ? "✓" : "✕"}
+                                                    </span>
+
+                                                    {requirement.label}
+                                                </p>
+                                            ))}
+
+                                        </div>
+                                    )}
+
                                 </div>
 
 
@@ -686,7 +744,7 @@ function AuthPage() {
                                 <button
                                     type="submit"
                                     className="submit-button"
-                                    disabled={loading}
+                                    disabled={loading || (isRegister && !isPasswordValid)}
                                 >
 
                                     {loading

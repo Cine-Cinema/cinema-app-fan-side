@@ -504,3 +504,33 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* Password requirements */
+.password-requirements {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.password-requirement {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    margin: 0;
+    transition: color 0.2s ease;
+}
+
+.password-requirement span {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.password-requirement.valid {
+    color: #16a34a;
+}
+
+.password-requirement.invalid {
+    color: #dc2626;
+}
