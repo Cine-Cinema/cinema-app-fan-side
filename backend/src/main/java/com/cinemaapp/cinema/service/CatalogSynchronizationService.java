@@ -132,6 +132,86 @@ public class CatalogSynchronizationService {
         }
     }
 
+    // Synchronize only new movies and showtimes received through gRPC
+    @Transactional
+    public int synchronizeNewCatalog(List<ShowtimeSnapshot> snapshots) {
+        int newShowtimesAdded = 0;
+        for (ShowtimeSnapshot snapshot : snapshots) {
+
+            // STEP 1: Check whether this showtime already exists.
+            Optional<Showtime> existingShowtime =
+                    showtimeRepository.findById(snapshot.getShowtimeId());
+
+            // If it exists, do not change any of its information.
+            if (existingShowtime.isPresent()) {
+                continue;
+            }
+
+            // STEP 2: Find the movie using its cinema-side ID.
+            Movie movie = movieRepository.findByCinemaMovieId(
+                    snapshot.getMovieId()
+            );
+
+            // STEP 3: Create the movie only if it does not exist.
+            if (movie == null) {
+
+                movie = new Movie();
+
+                movie.setCinemaMovieId(snapshot.getMovieId());
+                movie.setTitle(snapshot.getTitle());
+                movie.setDurationMinutes(snapshot.getDurationMinutes());
+
+                movie.setDescription(
+                        snapshot.hasDescription()
+                                ? snapshot.getDescription()
+                                : null
+                );
+
+                movie.setPosterUrl(
+                        snapshot.hasPosterUrl()
+                                ? snapshot.getPosterUrl()
+                                : null
+                );
+
+                movie.setVisible(true);
+
+                movie = movieRepository.save(movie);
+            }
+
+            // STEP 4: Create the new showtime.
+            Showtime showtime = new Showtime();
+
+            // Keep the cinema-side showtime ID as the primary key.
+            showtime.setId(snapshot.getShowtimeId());
+
+            // Connect the showtime to the fan-side movie ID.
+            showtime.setMovieId(movie.getId());
+
+            showtime.setShowDate(
+                    LocalDate.parse(snapshot.getShowDate())
+            );
+
+            showtime.setShowTime(
+                    LocalTime.parse(snapshot.getShowTime())
+            );
+
+            showtime.setPrice(
+                    new BigDecimal(snapshot.getPrice())
+            );
+
+            showtime.setTotalSeats(snapshot.getTotalSeats());
+            showtime.setSeatsPerRow(snapshot.getSeatsPerRow());
+            showtime.setActive(snapshot.getActive());
+
+            // STEP 5: Save the new showtime.
+            showtimeRepository.save(showtime);
+
+            newShowtimesAdded++;
+        }
+
+        return newShowtimesAdded;
+    }
+
     // Connect Kafka messages to PostgreSQL
     @Transactional
     public void synchronizeCatalog(CatalogSnapshot snapshot) {

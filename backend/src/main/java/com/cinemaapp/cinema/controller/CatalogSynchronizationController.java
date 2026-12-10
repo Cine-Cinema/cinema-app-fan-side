@@ -21,7 +21,7 @@ public class CatalogSynchronizationController {
     @PostMapping("/sync")
     public ResponseEntity<Map<String, Object>> synchronizeCatalog() {
 
-        int count = cinemaCatalogGrpcClient.synchronizeCatalog();
+        int count = cinemaCatalogGrpcClient.synchronizeNewCatalog();
 
         return ResponseEntity.ok(Map.of(
                 "message", "Catalog synchronized successfully",

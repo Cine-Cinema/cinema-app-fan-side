@@ -47,16 +47,17 @@ public class CinemaCatalogGrpcClient {
         return showtimes;
     }
 
-    // Request the catalog and save it in the fan-side database
-    public int synchronizeCatalog() {
+    // Request the catalog and save only new records in the fan-side database
+    public int synchronizeNewCatalog() {
 
         // STEP 1: Get showtimes from cinema through gRPC
         List<ShowtimeSnapshot> showtimes = getShowtimesFromCinema();
 
-        // STEP 2: Save the received information in fan-side PostgreSQL
-        catalogSynchronizationService.synchronizeCatalog(showtimes);
+        // STEP 2: Insert only new movies and showtimes
+        int newShowtimesAdded =
+                catalogSynchronizationService.synchronizeNewCatalog(showtimes);
 
-        // Return the number of received showtimes
-        return showtimes.size();
+        // STEP 3: Return the number of newly added showtimes
+        return newShowtimesAdded;
     }
 }
