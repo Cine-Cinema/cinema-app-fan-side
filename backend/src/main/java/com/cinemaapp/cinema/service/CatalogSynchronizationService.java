@@ -2,19 +2,15 @@ package com.cinemaapp.cinema.service;
 
 import com.cinemaapp.cinema.entity.Movie;
 import com.cinemaapp.cinema.entity.Showtime;
-
 import com.cinemaapp.cinema.grpc.generated.ShowtimeSnapshot;
-
 import com.cinemaapp.cinema.repository.MovieRepository;
 import com.cinemaapp.cinema.repository.ShowtimeRepository;
-
 import com.cinemaapp.cinema.dto.catalog.CatalogSnapshot;
-
 import com.cinemaapp.cinema.entity.Reservation;
 import com.cinemaapp.cinema.repository.ReservationRepository;
 import com.cinemaapp.cinema.event.BookingConfirmationEvent;
-import org.springframework.context.ApplicationEventPublisher;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -135,7 +131,9 @@ public class CatalogSynchronizationService {
     // Synchronize only new movies and showtimes received through gRPC
     @Transactional
     public int synchronizeNewCatalog(List<ShowtimeSnapshot> snapshots) {
+
         int newShowtimesAdded = 0;
+
         for (ShowtimeSnapshot snapshot : snapshots) {
 
             // STEP 1: Check whether this showtime already exists.
@@ -268,8 +266,14 @@ public class CatalogSynchronizationService {
 
         showtimeRepository.save(showtime);
 
-        // Handle cancellation of an existing showtime
-        if (showtimeCancelled) {
+        // Handle cancellation only if the movie has not started yet.
+        LocalDateTime showtimeStart = LocalDateTime.of(
+                showtime.getShowDate(),
+                showtime.getShowTime()
+        );
+
+        if (showtimeCancelled
+                && LocalDateTime.now().isBefore(showtimeStart)) {
 
             // Find all confirmed reservations for this showtime
             List<Reservation> reservations =

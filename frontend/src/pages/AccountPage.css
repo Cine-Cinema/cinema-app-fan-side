@@ -540,6 +540,13 @@
     border: 1px solid #ef4444;
 }
 
+/* Completed booking - Blue */
+.ticket-status.completed {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+}
+
 /*Style the rejection reason*/
 
 /* Rejection reason */
