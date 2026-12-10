@@ -12,3 +12,9 @@ export async function sendChatMessage(message, history) {
 
     return response;
 }
+
+export async function clearBookingSession() {
+    return await apiRequest("/api/chatbot/booking-session", {
+        method: "DELETE"
+    });
+}

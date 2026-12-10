@@ -272,6 +272,13 @@ public class CatalogSynchronizationService {
                 showtime.getShowTime()
         );
 
+        System.out.println("===== SHOWTIME CANCELLATION DEBUG =====");
+        System.out.println("Movie: " + movie.getTitle());
+        System.out.println("Showtime start: " + showtimeStart);
+        System.out.println("Current backend time: " + LocalDateTime.now());
+        System.out.println("Showtime cancelled: " + showtimeCancelled);
+        System.out.println("=======================================");
+
         if (showtimeCancelled
                 && LocalDateTime.now().isBefore(showtimeStart)) {
 

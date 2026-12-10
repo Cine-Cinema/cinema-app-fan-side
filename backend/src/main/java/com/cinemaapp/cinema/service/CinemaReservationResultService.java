@@ -31,6 +31,15 @@ public class CinemaReservationResultService {
                         "Reservation not found: " + reservationId
                 ));
 
+        // Do not overwrite a completed reservation
+        if ("COMPLETED".equals(reservation.getStatus())) {
+            System.out.println(
+                    "Reservation " + reservationId
+                            + " is already COMPLETED. Ignoring incoming result."
+            );
+            return;
+        }
+
         reservation.setStatus(result.getStatus());
 
         if ("REJECTED".equals(result.getStatus())) {

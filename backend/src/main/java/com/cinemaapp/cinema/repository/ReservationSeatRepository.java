@@ -11,8 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface                                            ReservationSeatRepository
-        extends JpaRepository<ReservationSeat, ReservationSeatId> {
+public interface ReservationSeatRepository extends JpaRepository<ReservationSeat, ReservationSeatId> {
 
     // Get all reserved seat numbers for a particular showtime
     @Query("""

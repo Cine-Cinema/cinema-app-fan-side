@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Component
@@ -28,7 +29,10 @@ public class ReservationStatusScheduler {
     @Transactional
     public void updateCompletedReservations() {
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(
+                ZoneId.of("Asia/Colombo")
+        );
+        System.out.println("Reservation status scheduler executed at: " + now);
 
         // Get all confirmed reservations
         List<Reservation> reservations =
@@ -52,16 +56,16 @@ public class ReservationStatusScheduler {
 
             // Mark the reservation as completed when the movie starts
             if (!showtimeStart.isAfter(now)) {
-
                 reservation.setStatus("COMPLETED");
-
                 reservationRepository.save(reservation);
-
                 System.out.println(
                         "Reservation " + reservation.getId()
                                 + " updated to COMPLETED"
                 );
             }
+
+            System.out.println("Showtime start: " + showtimeStart);
+            System.out.println("Current backend time: " + now);
         }
     }
 }

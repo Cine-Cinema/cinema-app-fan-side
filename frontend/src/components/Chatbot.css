@@ -298,3 +298,40 @@
         animation: none;
     }
 }
+
+.chatbot-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.chatbot-options button {
+    padding: 10px 14px;
+    border: 1px solid #777;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s ease;
+}
+
+.chatbot-options button:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.chatbot-options button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chatbot-options button.selected {
+    background-color: #7c3aed;
+    color: white;
+    border-color: #7c3aed;
+}
+
+.chatbot-options button.selected:hover {
+    background-color: #6d28d9;
+}
