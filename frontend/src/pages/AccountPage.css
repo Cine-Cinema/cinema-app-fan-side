@@ -2,9 +2,21 @@
 
 .account-page {
     min-height: 100vh;
-    background: #08090a;
-    color: #f5f5f5;
 
+    background:
+            radial-gradient(
+                    ellipse at 10% 70%,
+                    rgba(150, 20, 35, 0.15),
+                    transparent 40%
+            ),
+            radial-gradient(
+                    ellipse at 90% 20%,
+                    rgba(150, 20, 35, 0.12),
+                    transparent 40%
+            ),
+            #08090a;
+
+    color: #f5f5f5;
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -14,7 +26,6 @@
 .account-header {
     height: 76px;
     border-bottom: 1px solid #252525;
-
     display: flex;
     align-items: center;
 }
@@ -22,7 +33,6 @@
 .account-header-content {
     width: min(1148px, calc(100% - 48px));
     margin: 0 auto;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -35,10 +45,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-
     color: #ffffff;
     text-decoration: none;
-
     font-size: 19px;
     font-weight: 700;
 }
@@ -46,10 +54,8 @@
 .account-brand-icon {
     width: 39px;
     height: 39px;
-
     border-radius: 50%;
     background: #f45642;
-
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,7 +78,6 @@
 .account-navigation > a {
     color: #d0d0d0;
     text-decoration: none;
-
     font-size: 13px;
     font-weight: 600;
 }
@@ -81,12 +86,9 @@
     display: flex;
     align-items: center;
     gap: 9px;
-
     padding: 10px 15px;
-
     border: 1px solid #343434;
     border-radius: 30px;
-
     color: #ffffff;
     font-size: 13px;
     font-weight: 600;
@@ -100,10 +102,9 @@
 /* Main content */
 
 .account-main {
-    width: min(1028px, calc(100% - 48px));
+    width: min(1148px, calc(100% - 48px));
     margin: 0 auto;
-
-    padding: 60px 0;
+    padding: 55px 0;
 }
 
 
@@ -113,15 +114,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     margin-bottom: 37px;
 }
 
 .account-eyebrow {
     margin: 0 0 8px;
-
     color: #f45642;
-
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 2.5px;
@@ -129,65 +127,63 @@
 
 .account-title-section h1 {
     margin: 0;
-
     font-size: 32px;
     font-weight: 700;
 }
 
 .sign-out-button {
     padding: 11px 17px;
-
     border: 1px solid #353535;
     border-radius: 30px;
-
     background: transparent;
     color: #ffffff;
-
     font-size: 13px;
     font-weight: 600;
-
     cursor: pointer;
 }
 
 .sign-out-button:hover {
     border-color: #f45642;
+    color: #f45642;
 }
 
 
-/* Two-column content */
+/* Equal two-column layout */
 
 .account-content {
     display: grid;
-    grid-template-columns: 400px 1fr;
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px;
-    align-items: start;
+    align-items: stretch;
+}
+
+
+/* Common card design */
+
+.personal-card,
+.tickets-section {
+    height: 570px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 30px;
+    border: 1px solid #303030;
+    border-radius: 22px;
+    background: #141516;
 }
 
 
 /* Personal details card */
 
-.personal-card {
-    padding: 32px 30px;
-
-    border: 1px solid #303030;
-    border-radius: 23px;
-
-    background: #141516;
-}
-
 .personal-card h2,
 .tickets-section h2 {
     margin: 0;
-
     font-size: 21px;
     font-weight: 700;
 }
 
 .card-description {
     margin: 12px 0 30px;
-
-    color: #777d8b;
+    color: #858b98;
     font-size: 13px;
 }
 
@@ -197,14 +193,12 @@
 .account-form-group {
     display: flex;
     flex-direction: column;
-
     gap: 9px;
     margin-bottom: 20px;
 }
 
 .account-form-group label {
     color: #e5e5e5;
-
     font-size: 13px;
     font-weight: 600;
 }
@@ -217,17 +211,13 @@
 .account-form-group input {
     width: 100%;
     height: 46px;
-
     padding: 0 15px;
-
+    box-sizing: border-box;
     border: 1px solid #414141;
     border-radius: 12px;
-
     background: #202122;
     color: #ffffff;
-
     outline: none;
-
     font-size: 14px;
 }
 
@@ -238,7 +228,6 @@
 .account-form-group input:disabled {
     background: #101112;
     border-color: #292929;
-
     color: #788397;
     opacity: 1;
     cursor: not-allowed;
@@ -249,18 +238,13 @@
 
 .save-button {
     height: 46px;
-
     padding: 0 23px;
-
     border: none;
     border-radius: 12px;
-
     background: #f45642;
     color: #ffffff;
-
     font-size: 14px;
     font-weight: 700;
-
     cursor: pointer;
 }
 
@@ -289,34 +273,77 @@
 
 /* Tickets section */
 
+.tickets-section {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 .tickets-section h2 {
+    flex-shrink: 0;
     margin-bottom: 20px;
 }
 
+
+/* Tickets list - independent scrolling */
+
+.tickets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding-right: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #666 #252525;
+}
+
+
+/* Scrollbar */
+
+.tickets-list::-webkit-scrollbar {
+    width: 7px;
+}
+
+.tickets-list::-webkit-scrollbar-track {
+    background: #252525;
+    border-radius: 10px;
+}
+
+.tickets-list::-webkit-scrollbar-thumb {
+    background: #666;
+    border-radius: 10px;
+}
+
+.tickets-list::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+
+/* Empty tickets card */
+
 .empty-tickets-card {
     padding: 35px 20px;
-
     border: 1px solid #303030;
     border-radius: 17px;
-
     background: #141516;
-
     text-align: center;
 }
 
 .ticket-icon {
     width: 45px;
     height: 45px;
-
     margin: 0 auto 15px;
-
     border-radius: 50%;
     background: rgba(244, 86, 66, 0.15);
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     color: #f45642;
     font-size: 23px;
 }
@@ -328,7 +355,6 @@
 
 .empty-tickets-card p {
     margin: 0 0 20px;
-
     color: #858b98;
     font-size: 13px;
     line-height: 1.6;
@@ -336,17 +362,131 @@
 
 .browse-movies-button {
     display: inline-block;
-
     padding: 11px 18px;
-
     border-radius: 10px;
-
     background: #f45642;
     color: #ffffff;
-
     text-decoration: none;
     font-size: 13px;
     font-weight: 600;
+}
+
+
+/* Individual ticket */
+
+.ticket-card {
+    display: flex;
+    flex-shrink: 0;
+    gap: 16px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+
+/* Movie poster */
+
+.ticket-poster,
+.ticket-poster-placeholder {
+    width: 105px;
+    height: 150px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.ticket-poster-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eeeeee;
+    color: #999999;
+    font-size: 13px;
+}
+
+
+/* Ticket details */
+
+.ticket-details {
+    flex: 1;
+    min-width: 0;
+    color: #222222;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.ticket-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.ticket-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.ticket-details p {
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Reservation status labels */
+
+.ticket-status {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.ticket-status.pending {
+    background: #fff3cd;
+    color: #9a6700;
+}
+
+.ticket-status.confirmed {
+    background: #d1f7df;
+    color: #16834a;
+}
+
+.ticket-status.rejected {
+    background: #ffe0e0;
+    color: #c62828;
+}
+
+.ticket-status.cancelled {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+.ticket-status.completed {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+}
+
+
+/* Rejection reason */
+
+.ticket-rejection-reason {
+    margin-top: 12px !important;
+    padding: 10px 12px;
+    background: #fff0f0;
+    border-left: 3px solid #e53935;
+    border-radius: 5px;
+    color: #b71c1c;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 
@@ -354,14 +494,11 @@
 
 .account-message {
     min-height: 100vh;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 15px;
-
     background: #08090a;
     color: #ffffff;
 }
@@ -376,11 +513,34 @@
     }
 
     .personal-card {
-        max-width: 550px;
-        width: 100%;
+        height: auto;
+        min-height: 450px;
     }
 
+    .tickets-section {
+        height: 570px;
+    }
 }
+
+
+@media (max-width: 600px) {
+
+    .ticket-card {
+        flex-direction: column;
+    }
+
+    .ticket-poster,
+    .ticket-poster-placeholder {
+        width: 100%;
+        height: 200px;
+    }
+
+    .ticket-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 
 @media (max-width: 480px) {
 
@@ -410,156 +570,106 @@
         font-size: 11px;
     }
 
-    .personal-card {
+    .personal-card,
+    .tickets-section {
         padding: 24px 20px;
+    }
+
+    .personal-card {
+        min-height: 450px;
     }
 }
 
-/* Tickets list */
-.tickets-list {
+/* Account card headings */
+
+.account-card-heading {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
+    align-items: center;
+    gap: 18px;
+
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+
+    border-bottom: 1px solid #303030;
 }
 
-/* Individual ticket */
-.ticket-card {
-    display: flex;
-    gap: 20px;
-    padding: 20px;
-    background: white;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
+.account-card-heading h2 {
+    margin: 0;
+    font-size: 21px;
 }
 
-/* Movie poster */
-.ticket-poster {
-    width: 120px;
-    height: 170px;
-    object-fit: cover;
-    border-radius: 8px;
+.account-card-heading .card-description {
+    margin: 8px 0 0;
+    font-size: 13px;
 }
 
-.ticket-poster-placeholder {
-    width: 120px;
-    height: 170px;
+
+/* Circular icons */
+
+.account-card-icon {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #eeeeee;
-    border-radius: 8px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+            135deg,
+            #ff6250,
+            #d91f30
+    );
+
+    color: white;
+
+    box-shadow: 0 5px 20px rgba(244, 86, 66, 0.2);
 }
 
-/* Ticket details */
-.ticket-details {
-    flex: 1;
-    color: #222222;
-    font-size: 15px;
-    font-weight: 500;
+.account-card-icon svg {
+    width: 30px;
+    height: 30px;
 }
 
-.ticket-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
+
+/* Gradient backgrounds */
+
+.personal-card {
+    background: linear-gradient(
+            135deg,
+            rgba(244, 86, 66, 0.13),
+            #17171c 45%,
+            #101114
+    );
+
+    border-color: #493035;
 }
 
-.ticket-heading h3 {
-    margin: 0;
+.tickets-section {
+    background: linear-gradient(
+            135deg,
+            rgba(244, 86, 66, 0.13),
+            #17171c 45%,
+            #101114
+    );
+
+    border-color: #493035;
 }
 
-.ticket-details p {
-    margin: 8px 0;
+
+/* Subtle hover effect */
+
+.personal-card,
+.tickets-section {
+    transition: border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
-.ticket-status {
-    padding: 5px 12px;
-    border-radius: 20px;
-    background: #e0f5e9;
-    color: #16834a;
-    font-size: 12px;
-    font-weight: 600;
-}
+.personal-card:hover,
+.tickets-section:hover {
+    border-color: rgba(244, 86, 66, 0.55);
 
-/* Smaller screens */
-@media (max-width: 600px) {
-    .ticket-card {
-        flex-direction: column;
-    }
-
-    .ticket-poster,
-    .ticket-poster-placeholder {
-        width: 100%;
-        height: 220px;
-    }
-
-    .ticket-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-/* Reservation status labels */
-
-.ticket-status {
-    display: inline-block;
-    padding: 6px 13px;
-    border-radius: 20px;
-
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-/*The three reservation statuses*/
-
-/* Pending status - Orange */
-.ticket-status.pending {
-    background: #fff3cd;
-    color: #9a6700;
-}
-
-/* Confirmed status - Green */
-.ticket-status.confirmed {
-    background: #d1f7df;
-    color: #16834a;
-}
-
-/* Rejected status - Red */
-.ticket-status.rejected {
-    background: #ffe0e0;
-    color: #c62828;
-}
-
-/* Cancelled booking */
-.ticket-status.cancelled {
-    background-color: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
-    border: 1px solid #ef4444;
-}
-
-/* Completed booking - Blue */
-.ticket-status.completed {
-    background: #dbeafe;
-    color: #1d4ed8;
-    border: 1px solid #93c5fd;
-}
-
-/*Style the rejection reason*/
-
-/* Rejection reason */
-
-.ticket-rejection-reason {
-    margin-top: 12px !important;
-    padding: 10px 12px;
-
-    background: #fff0f0;
-    border-left: 3px solid #e53935;
-    border-radius: 5px;
-
-    color: #b71c1c;
-    font-size: 13px;
-    line-height: 1.5;
+    box-shadow: 0 8px 30px rgba(244, 86, 66, 0.07);
 }
