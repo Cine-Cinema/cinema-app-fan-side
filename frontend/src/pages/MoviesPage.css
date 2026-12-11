@@ -562,3 +562,39 @@
     text-align: center;
     margin-top: 10px;
 }
+
+/* Fix mobile navigation */
+
+@media (max-width: 600px) {
+
+    .account-header {
+        position: relative;
+        z-index: 100;
+    }
+
+    .account-header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .account-navigation {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: static;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .account-navigation a {
+        display: inline-block;
+        visibility: visible !important;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .account-navigation .user-profile {
+        padding: 8px 10px;
+    }
+}
