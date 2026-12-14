@@ -92,39 +92,212 @@ public class EmailService {
         String movieTitle = HtmlUtils.htmlEscape(event.movieTitle());
 
         String emailContent = """
-            <html>
-            <body style="font-family: Arial, sans-serif;">
+                <!DOCTYPE html>
+                <html>
+                <body style="
+                    margin: 0;
+                    padding: 30px 10px;
+                    background-color: #08090a;
+                    font-family: Arial, Helvetica, sans-serif;
+                ">
 
-                <h2>Your Booking is Confirmed!</h2>
+                    <div style="
+                        max-width: 550px;
+                        margin: auto;
+                        background-color: #151619;
+                        border-radius: 12px;
+                        overflow: hidden;
+                        border: 1px solid #292a2e;
+                    ">
 
-                <p>Your booking has been successfully confirmed.</p>
+                        <!-- Header -->
+                        <div style="
+                            background-color: #f45642;
+                            padding: 25px;
+                            text-align: center;
+                        ">
+                            <h1 style="
+                                color: white;
+                                margin: 0;
+                                font-size: 30px;
+                                letter-spacing: 2px;
+                            ">MOVIO</h1>
 
-                <h3>Booking Details</h3>
+                            <p style="
+                                color: white;
+                                margin: 8px 0 0;
+                                font-size: 13px;
+                            ">YOUR MOVIE EXPERIENCE</p>
+                        </div>
 
-                <p><strong>Movie:</strong> %s</p>
-                <p><strong>Date:</strong> %s</p>
-                <p><strong>Time:</strong> %s</p>
+                        <!-- Booking Confirmation -->
+                        <div style="
+                            padding: 30px 25px;
+                            text-align: center;
+                        ">
+                            <h2 style="
+                                color: #ffffff;
+                                margin: 0 0 12px;
+                                font-size: 24px;
+                            ">Booking Confirmed!</h2>
 
-                <h3>Your Booking QR Code</h3>
+                            <p style="
+                                color: #b8b8b8;
+                                font-size: 14px;
+                                line-height: 1.6;
+                                margin: 0;
+                            ">
+                                Your booking has been successfully confirmed.
+                                Get ready to enjoy your movie!
+                            </p>
+                        </div>
 
-                <p>Please scan this QR code at the cinema counter.</p>
+                        <!-- Booking Details -->
+                        <div style="
+                            margin: 0 25px;
+                            padding: 22px;
+                            background-color: #202125;
+                            border-radius: 8px;
+                            border-left: 4px solid #f45642;
+                        ">
+                            <h3 style="
+                                color: #f45642;
+                                margin: 0 0 20px;
+                                font-size: 17px;
+                            ">BOOKING DETAILS</h3>
 
-                <img src="cid:bookingQr"
-                     alt="Booking QR Code"
-                     width="250"
-                     height="250"/>
+                            <p style="
+                                color: #999999;
+                                font-size: 12px;
+                                margin: 12px 0 5px;
+                            ">
+                                MOVIE
+                            </p>
 
-                <p><strong>Reservation Reference:</strong> %s</p>
+                            <p style="
+                                color: white;
+                                font-size: 18px;
+                                font-weight: bold;
+                                margin: 0;
+                            ">%s</p>
 
-                <p>Thank you for choosing Movio!</p>
+                            <table style="
+                                width: 100%%;
+                                margin-top: 20px;
+                                border-collapse: collapse;
+                            ">
+                                <tr>
+                                    <td style="
+                                        width: 50%%;
+                                        vertical-align: top;
+                                    ">
+                                        <p style="
+                                            color: #999999;
+                                            font-size: 12px;
+                                            margin: 0 0 6px;
+                                        ">
+                                            DATE
+                                        </p>
 
-            </body>
-            </html>
-            """.formatted(
+                                        <p style="
+                                            color: white;
+                                            font-size: 15px;
+                                            margin: 0;
+                                        ">
+                                            %s
+                                        </p>
+                                    </td>
+
+                                    <td style="
+                                        width: 50%%;
+                                        vertical-align: top;
+                                    ">
+                                        <p style="
+                                            color: #999999;
+                                            font-size: 12px;
+                                            margin: 0 0 6px;
+                                        ">
+                                            TIME
+                                        </p>
+
+                                        <p style="
+                                            color: white;
+                                            font-size: 15px;
+                                            margin: 0;
+                                        ">
+                                            %s
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- QR Code -->
+                        <div style="
+                            padding: 30px 20px;
+                            text-align: center;
+                        ">
+                            <h3 style="
+                                color: white;
+                                margin: 0 0 10px;
+                                font-size: 18px;
+                            ">Your Booking QR Code</h3>
+
+                            <p style="
+                                color: #b8b8b8;
+                                font-size: 13px;
+                                margin: 0 0 20px;
+                            ">
+                                Present this QR code at the cinema counter.
+                            </p>
+
+                            <div style="
+                                display: inline-block;
+                                background-color: white;
+                                padding: 15px;
+                                border-radius: 10px;
+                            ">
+                                <img
+                                    src="cid:bookingQr"
+                                    alt="Booking QR Code"
+                                    width="220"
+                                    height="220"
+                                    style="display: block;"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="
+                            background-color: #202125;
+                            padding: 20px;
+                            text-align: center;
+                        ">
+                            <p style="
+                                color: white;
+                                font-size: 14px;
+                                margin: 0 0 8px;
+                            ">
+                                Thank you for choosing Movio!
+                            </p>
+
+                            <p style="
+                                color: #888888;
+                                font-size: 11px;
+                                margin: 0;
+                            ">
+                                Enjoy your movie experience.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </body>
+                </html>
+                """.formatted(
                 movieTitle,
                 event.showDate(),
-                event.showTime(),
-                event.reservationId()
+                event.showTime()
         );
 
         helper.setText(emailContent, true);
