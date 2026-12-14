@@ -27,6 +27,10 @@ dependencies {
     // Email verification
     implementation 'org.springframework.boot:spring-boot-starter-mail'
 
+    // QR code generation
+    implementation 'com.google.zxing:core:3.5.3'    // Generates the QR-code data and image.
+    implementation 'com.google.zxing:javase:3.5.3'  // Provides Java support for creating the QR-code image.
+
     // Kafka support
     implementation 'org.springframework.boot:spring-boot-starter-kafka'
 

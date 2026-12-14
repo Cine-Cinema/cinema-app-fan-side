@@ -8,6 +8,7 @@ import com.cinemaapp.cinema.event.BookingConfirmationEvent;
 import com.cinemaapp.cinema.repository.MovieRepository;
 import com.cinemaapp.cinema.repository.ReservationRepository;
 import com.cinemaapp.cinema.repository.ReservationSeatRepository;
+import com.cinemaapp.cinema.event.BookingEmailEvent;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -83,6 +84,21 @@ public class CinemaReservationResultService {
             Movie movie = movieRepository.findById(
                     reservation.getShowtime().getMovieId()
             ).orElseThrow(() -> new RuntimeException("Movie not found"));
+
+            // Confirmation email
+            if ("CONFIRMED".equals(result.getStatus())
+                    && !"CONFIRMED".equals(previousStatus)) {
+
+                eventPublisher.publishEvent(
+                        new BookingEmailEvent(
+                                reservation.getFan().getEmail(),
+                                movie.getTitle(),
+                                reservation.getShowtime().getShowDate(),
+                                reservation.getShowtime().getShowTime(),
+                                reservation.getId()
+                        )
+                );
+            }
 
             // Get selected seats
             List<ReservationSeat> reservationSeats =

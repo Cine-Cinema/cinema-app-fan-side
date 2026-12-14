@@ -115,7 +115,7 @@ function MoviesPage() {
             <section className="movies-hero">
                 <div className="hero-content">
                     <p className="hero-subtitle">
-                        YOUR MOVIE EXPERIENCE STARTS HERE
+                        YOUR MOVIE EXPERIENCE STARTS HERE 🎬🎬
                     </p>
 
                     <h1>
