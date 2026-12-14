@@ -1,7 +1,13 @@
-/* Main page */
+/* =================================
+   MAIN AUTHENTICATION PAGE
+================================= */
 
 .auth-page {
     min-height: 100vh;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
     background:
             radial-gradient(
                     ellipse at 10% 40%,
@@ -20,11 +26,159 @@
 }
 
 
-/* Header */
+/* =================================
+   CINEMATIC ROTATING FILM REEL
+================================= */
+
+.auth-page::before {
+    content: "";
+    position: absolute;
+
+    width: 440px;
+    height: 440px;
+
+    left: -120px;
+    bottom: -150px;
+
+    border-radius: 50%;
+
+    background:
+
+        /* Central raised hub */
+            radial-gradient(
+                    circle at 50% 50%,
+                    #17191b 0 6%,
+                    #77797b 6.5% 7.5%,
+                    #252729 8% 11%,
+                    #a3a3a3 11.5% 12.5%,
+                    #343638 13% 16%,
+                    transparent 16.5%
+            ),
+
+                /* Five reel holes */
+            radial-gradient(
+                    circle at 50% 23%,
+                    #08090a 0 7.5%,
+                    #77797b 8% 8.8%,
+                    transparent 9.5%
+            ),
+
+            radial-gradient(
+                    circle at 75.7% 41.5%,
+                    #08090a 0 7.5%,
+                    #77797b 8% 8.8%,
+                    transparent 9.5%
+            ),
+
+            radial-gradient(
+                    circle at 65.9% 71.5%,
+                    #08090a 0 7.5%,
+                    #77797b 8% 8.8%,
+                    transparent 9.5%
+            ),
+
+            radial-gradient(
+                    circle at 34.1% 71.5%,
+                    #08090a 0 7.5%,
+                    #77797b 8% 8.8%,
+                    transparent 9.5%
+            ),
+
+            radial-gradient(
+                    circle at 24.3% 41.5%,
+                    #08090a 0 7.5%,
+                    #77797b 8% 8.8%,
+                    transparent 9.5%
+            ),
+
+                /* Metallic spokes */
+            conic-gradient(
+                    from -18deg,
+                    transparent 0deg 48deg,
+                    rgba(180, 180, 180, 0.45) 49deg 56deg,
+                    transparent 57deg 120deg,
+                    rgba(180, 180, 180, 0.45) 121deg 128deg,
+                    transparent 129deg 192deg,
+                    rgba(180, 180, 180, 0.45) 193deg 200deg,
+                    transparent 201deg 264deg,
+                    rgba(180, 180, 180, 0.45) 265deg 272deg,
+                    transparent 273deg 336deg,
+                    rgba(180, 180, 180, 0.45) 337deg 344deg,
+                    transparent 345deg 360deg
+            ),
+
+                /* Metallic reel surface */
+            radial-gradient(
+                    circle at 35% 30%,
+                    #77797b 0%,
+                    #3b3d40 35%,
+                    #191b1d 65%,
+                    #55585a 85%,
+                    #171819 100%
+            );
+
+    border: 9px solid #55585a;
+
+    box-shadow:
+            0 0 0 3px rgba(190, 190, 190, 0.35),
+            0 0 35px rgba(244, 86, 66, 0.22),
+            inset 0 0 25px rgba(0, 0, 0, 0.9),
+            inset 0 0 8px rgba(220, 220, 220, 0.3);
+
+    opacity: 0.72;
+
+    pointer-events: none;
+    z-index: 0;
+
+    animation: filmReelRotate 45s linear infinite;
+}
+
+
+/* =================================
+   FILM REEL ROTATION
+================================= */
+
+@keyframes filmReelRotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =================================
+   CONTENT ABOVE BACKGROUND
+================================= */
+
+.auth-header,
+.auth-main {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* =================================
+   ACCESSIBILITY
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-page::before {
+        animation: none;
+    }
+}
+
+
+/* =================================
+   HEADER
+================================= */
 
 .auth-header {
     height: 76px;
     border-bottom: 1px solid #252525;
+
     display: flex;
     align-items: center;
 }
@@ -71,10 +225,13 @@
 }
 
 
-/* Main layout */
+/* =================================
+   MAIN LAYOUT
+================================= */
 
 .auth-main {
     width: min(1164px, calc(100% - 48px));
+
     min-height: calc(100vh - 76px);
 
     margin: 0 auto;
@@ -89,7 +246,9 @@
 }
 
 
-/* Hero section */
+/* =================================
+   HERO SECTION
+================================= */
 
 .hero-section {
     max-width: 550px;
@@ -110,6 +269,7 @@
 .hero-eyebrow span {
     width: 31px;
     height: 1px;
+
     background: #f45a46;
 }
 
@@ -142,7 +302,9 @@
 }
 
 
-/* Feature items */
+/* =================================
+   FEATURE ITEMS
+================================= */
 
 .feature-list {
     display: flex;
@@ -179,23 +341,30 @@
 }
 
 
-/* Authentication card */
+/* =================================
+   AUTHENTICATION CARD
+================================= */
 
 .auth-card {
     width: 100%;
     max-width: 430px;
+
     justify-self: end;
+
     padding: 27px;
+
     border: 1px solid #343638;
     border-radius: 23px;
+
     background: rgba(28, 31, 32, 0.88);
+
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
 }
 
 
-/* Tabs */
-
-/* Password input with show/hide button */
+/* =================================
+   PASSWORD INPUT
+================================= */
 
 .password-input-wrapper {
     position: relative;
@@ -208,8 +377,10 @@
 
 .password-toggle {
     position: absolute;
+
     right: 14px;
     top: 50%;
+
     transform: translateY(-50%);
 
     display: flex;
@@ -220,6 +391,7 @@
     background: transparent;
 
     color: #a5a5ad;
+
     cursor: pointer;
 }
 
@@ -233,11 +405,14 @@
 }
 
 
-/* Forgot password */
+/* =================================
+   FORGOT PASSWORD
+================================= */
 
 .forgot-password {
     display: flex;
     justify-content: flex-end;
+
     margin-top: -5px;
     margin-bottom: 20px;
 }
@@ -247,6 +422,7 @@
     background: transparent;
 
     color: #f45642;
+
     font-size: 12px;
     font-weight: 600;
 
@@ -259,7 +435,9 @@
 }
 
 
-/* Sign up / Sign in switch */
+/* =================================
+   SIGN UP / SIGN IN SWITCH
+================================= */
 
 .auth-switch {
     display: flex;
@@ -282,6 +460,7 @@
     background: transparent;
 
     color: #f45642;
+
     font-size: 13px;
     font-weight: 700;
 
@@ -294,16 +473,20 @@
 }
 
 
-/* Back to login */
+/* =================================
+   BACK TO LOGIN
+================================= */
 
 .back-to-login {
     display: block;
+
     margin: 22px auto 0;
 
     border: none;
     background: transparent;
 
     color: #f45642;
+
     font-size: 13px;
     font-weight: 600;
 
@@ -315,7 +498,10 @@
     text-decoration: underline;
 }
 
-/* Form heading */
+
+/* =================================
+   FORM HEADING
+================================= */
 
 .form-heading {
     margin-bottom: 26px;
@@ -323,43 +509,57 @@
 
 .form-heading h2 {
     margin: 0 0 10px;
+
     font-size: 22px;
     font-weight: 700;
 }
 
 .form-heading p {
     margin: 0;
+
     color: #a5a5ad;
+
     font-size: 13px;
     line-height: 1.6;
 }
 
-/* Form fields */
+
+/* =================================
+   FORM FIELDS
+================================= */
 
 .form-group {
     display: flex;
     flex-direction: column;
     gap: 9px;
+
     margin-bottom: 17px;
 }
 
 .form-group label {
     font-size: 13px;
     font-weight: 600;
+
     color: #e3e3e3;
 }
 
 .form-group input {
     width: 100%;
     height: 47px;
+
     padding: 0 14px;
+
     border: 1px solid #3b3d3e;
     border-radius: 11px;
+
     outline: none;
 
     background: #141718;
+
     color: #ffffff;
+
     font-size: 14px;
+
     transition: border-color 0.2s ease;
 }
 
@@ -367,19 +567,28 @@
     border-color: #f45642;
 }
 
-/* Submit button */
+
+/* =================================
+   SUBMIT BUTTON
+================================= */
 
 .submit-button {
     width: 100%;
     height: 47px;
+
     margin-top: 0;
+
     border: none;
     border-radius: 11px;
+
     background: #f45642;
     color: #ffffff;
+
     font-size: 14px;
     font-weight: 700;
+
     cursor: pointer;
+
     transition: background 0.2s ease;
 }
 
@@ -392,7 +601,10 @@
     cursor: not-allowed;
 }
 
-/* Messages */
+
+/* =================================
+   FORM MESSAGES
+================================= */
 
 .form-error {
     color: #ff7777;
@@ -404,13 +616,97 @@
     font-size: 13px;
 }
 
-/* Responsive layout */
+
+/* =================================
+   RESEND OTP
+================================= */
+
+.resend-otp-section {
+    text-align: center;
+    margin-top: 18px;
+}
+
+.resend-otp-section p {
+    font-size: 14px;
+    color: #d9d9d9;
+}
+
+.resend-otp-section strong {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.resend-otp-button {
+    background: none;
+    border: none;
+
+    color: #ff7968;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.resend-otp-button:hover {
+    text-decoration: underline;
+}
+
+.resend-otp-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =================================
+   PASSWORD REQUIREMENTS
+================================= */
+
+.password-requirements {
+    margin-top: 10px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.password-requirement {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 12px;
+
+    margin: 0;
+
+    transition: color 0.2s ease;
+}
+
+.password-requirement span {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.password-requirement.valid {
+    color: #16a34a;
+}
+
+.password-requirement.invalid {
+    color: #dc2626;
+}
+
+
+/* =================================
+   RESPONSIVE LAYOUT
+================================= */
 
 @media (max-width: 850px) {
 
     .auth-main {
         grid-template-columns: 1fr;
         gap: 45px;
+
         justify-items: center;
     }
 
@@ -432,8 +728,19 @@
         justify-self: center;
     }
 
+    .auth-page::before {
+        width: 300px;
+        height: 300px;
+
+        left: -150px;
+        bottom: -100px;
+    }
 }
 
+
+/* =================================
+   MOBILE
+================================= */
 
 @media (max-width: 480px) {
 
@@ -463,74 +770,4 @@
         padding: 20px;
         border-radius: 17px;
     }
-
-}
-
-.resend-otp-section {
-    text-align: center;
-    margin-top: 18px;
-}
-
-.resend-otp-section {
-    text-align: center;
-    margin-top: 18px;
-}
-
-.resend-otp-section p {
-    font-size: 14px;
-    color: #d9d9d9;
-}
-
-.resend-otp-section strong {
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.resend-otp-button {
-    background: none;
-    border: none;
-    color: #ff7968;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.resend-otp-button:hover {
-    text-decoration: underline;
-}
-
-.resend-otp-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-/* Password requirements */
-.password-requirements {
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.password-requirement {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    margin: 0;
-    transition: color 0.2s ease;
-}
-
-.password-requirement span {
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.password-requirement.valid {
-    color: #16a34a;
-}
-
-.password-requirement.invalid {
-    color: #dc2626;
 }
