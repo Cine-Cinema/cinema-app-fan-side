@@ -234,7 +234,7 @@
 }
 
 
-/* Save button */
+/* Save and Edit button */
 
 .save-button {
     height: 46px;
@@ -253,6 +253,37 @@
 }
 
 .save-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Edit form buttons */
+
+.account-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cancel-edit-button {
+    height: 46px;
+    padding: 0 23px;
+    border: 1px solid #414141;
+    border-radius: 12px;
+    background: transparent;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cancel-edit-button:hover {
+    border-color: #f45642;
+    color: #f45642;
+}
+
+.cancel-edit-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
@@ -507,7 +538,6 @@
 /* Responsive design */
 
 @media (max-width: 850px) {
-
     .account-content {
         grid-template-columns: 1fr;
     }
@@ -524,7 +554,6 @@
 
 
 @media (max-width: 600px) {
-
     .ticket-card {
         flex-direction: column;
     }
@@ -543,7 +572,6 @@
 
 
 @media (max-width: 480px) {
-
     .account-header-content,
     .account-main {
         width: calc(100% - 32px);
@@ -579,6 +607,7 @@
         min-height: 450px;
     }
 }
+
 
 /* Account card headings */
 
@@ -663,13 +692,13 @@
 
 .personal-card,
 .tickets-section {
-    transition: border-color 0.3s ease,
-    box-shadow 0.3s ease;
+    transition:
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
 }
 
 .personal-card:hover,
 .tickets-section:hover {
     border-color: rgba(244, 86, 66, 0.55);
-
     box-shadow: 0 8px 30px rgba(244, 86, 66, 0.07);
 }

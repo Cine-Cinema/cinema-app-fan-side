@@ -8,18 +8,17 @@ import { getMyTickets } from "../services/reservationService";
 import "./AccountPage.css";
 
 function AccountPage() {
-
     const navigate = useNavigate();
 
     // Fan information
     const [fan, setFan] = useState(null);
-
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
 
     // Loading and messages
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
 
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
@@ -30,7 +29,6 @@ function AccountPage() {
     const [ticketsError, setTicketsError] = useState("");
 
     const ticketsSectionRef = useRef(null);
-
     const location = useLocation();
 
     // Retrieve logged-in fan details
@@ -41,13 +39,13 @@ function AccountPage() {
                 setFan(response);
                 setFullName(response.fullName ?? "");
                 setPhone(response.phone ?? "");
-
             } catch (err) {
                 setError(err.message || "Unable to load account details.");
             } finally {
                 setLoading(false);
             }
         }
+
         fetchAccount();
     }, []);
 
@@ -58,13 +56,12 @@ function AccountPage() {
                 const response = await getMyTickets();
                 setTickets(response);
             } catch (err) {
-                setTicketsError(
-                    err.message || "Unable to load your tickets."
-                );
+                setTicketsError(err.message || "Unable to load your tickets.");
             } finally {
                 setTicketsLoading(false);
             }
         }
+
         fetchTickets();
     }, []);
 
@@ -90,16 +87,34 @@ function AccountPage() {
             }
         };
 
-        // Fetch immediately
         fetchLatestTickets();
-        // Continue refreshing
+
         const intervalId = setInterval(fetchLatestTickets, 5000);
         return () => clearInterval(intervalId);
     }, []);
 
+    // Enable editing for the name and phone number
+    function handleEdit() {
+        setFullName(fan.fullName ?? "");
+        setPhone(fan.phone ?? "");
+        setError("");
+        setMessage("");
+        setIsEditing(true);
+    }
+
+    // Discard changes and restore the saved account details
+    function handleCancelEdit() {
+        setFullName(fan.fullName ?? "");
+        setPhone(fan.phone ?? "");
+        setError("");
+        setMessage("");
+        setIsEditing(false);
+    }
+
     // Update fan details
     async function handleUpdate(event) {
         event.preventDefault();
+
         setError("");
         setMessage("");
         setSaving(true);
@@ -112,10 +127,12 @@ function AccountPage() {
                     phone,
                 }),
             });
+
             setFan(updatedFan);
             setFullName(updatedFan.fullName ?? "");
             setPhone(updatedFan.phone ?? "");
             setMessage("Your account details have been updated.");
+            setIsEditing(false);
         } catch (err) {
             setError(err.message || "Unable to update account details.");
         } finally {
@@ -199,6 +216,7 @@ function AccountPage() {
                         </p>
                         <h1>Profile &amp; bookings</h1>
                     </div>
+
                     <button
                         className="sign-out-button"
                         onClick={handleLogout}
@@ -241,6 +259,7 @@ function AccountPage() {
                                 <label htmlFor="fullName">
                                     Full name
                                 </label>
+
                                 <input
                                     id="fullName"
                                     type="text"
@@ -248,6 +267,7 @@ function AccountPage() {
                                     onChange={(event) =>
                                         setFullName(event.target.value)
                                     }
+                                    disabled={!isEditing}
                                     required
                                 />
                             </div>
@@ -257,6 +277,7 @@ function AccountPage() {
                                 <label htmlFor="email">
                                     Email address
                                 </label>
+
                                 <input
                                     id="email"
                                     type="email"
@@ -270,6 +291,7 @@ function AccountPage() {
                                 <label htmlFor="phone">
                                     Phone number <span>(optional)</span>
                                 </label>
+
                                 <input
                                     id="phone"
                                     type="tel"
@@ -277,6 +299,7 @@ function AccountPage() {
                                     onChange={(event) =>
                                         setPhone(event.target.value)
                                     }
+                                    disabled={!isEditing}
                                 />
                             </div>
 
@@ -286,20 +309,42 @@ function AccountPage() {
                                     {error}
                                 </p>
                             )}
-                            {message &&
+
+                            {message && (
                                 <p className="account-success">
                                     {message}
                                 </p>
-                            }
+                            )}
 
-                            {/* Save button */}
-                            <button
-                                type="submit"
-                                className="save-button"
-                                disabled={saving}
-                            >
-                                {saving ? "Saving..." : "Save changes"}
-                            </button>
+                            {/* Edit / Save buttons */}
+                            {!isEditing ? (
+                                <button
+                                    type="button"
+                                    className="save-button"
+                                    onClick={handleEdit}
+                                >
+                                    Edit
+                                </button>
+                            ) : (
+                                <div className="account-form-actions">
+                                    <button
+                                        type="submit"
+                                        className="save-button"
+                                        disabled={saving}
+                                    >
+                                        {saving ? "Saving..." : "Save"}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="cancel-edit-button"
+                                        onClick={handleCancelEdit}
+                                        disabled={saving}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            )}
                         </form>
                     </section>
 
@@ -308,7 +353,6 @@ function AccountPage() {
                         className="tickets-section"
                         ref={ticketsSectionRef}
                     >
-
                         {/* My Tickets heading */}
                         <div className="account-card-heading">
                             <div className="account-card-icon">
@@ -351,13 +395,13 @@ function AccountPage() {
                         {!ticketsLoading &&
                             !ticketsError &&
                             tickets.length === 0 && (
-
                                 <div className="empty-tickets-card">
                                     <div className="ticket-icon"></div>
                                     <h3>No tickets yet</h3>
                                     <p>
                                         Your reservations will appear here.
                                     </p>
+
                                     <Link
                                         to="/movies"
                                         className="browse-movies-button"
@@ -371,10 +415,8 @@ function AccountPage() {
                         {!ticketsLoading &&
                             !ticketsError &&
                             tickets.length > 0 && (
-
                                 <div className="tickets-list">
                                     {tickets.map((ticket) => {
-
                                         // Format date
                                         const [year, month, day] =
                                             ticket.showDate.split("-");
@@ -384,11 +426,9 @@ function AccountPage() {
                                             Number(month) - 1,
                                             Number(day)
                                         ).toLocaleDateString("en-US", {
-
                                             year: "numeric",
                                             month: "long",
                                             day: "numeric",
-
                                         });
 
                                         // Format time
@@ -400,19 +440,15 @@ function AccountPage() {
                                                 className="ticket-card"
                                                 key={ticket.bookingReference}
                                             >
-
                                                 {/* Movie poster */}
                                                 {ticket.posterUrl ? (
                                                     <img
                                                         src={`http://10.20.11.179:8082${ticket.posterUrl}`}
                                                         alt={ticket.movieTitle}
                                                         className="ticket-poster"
-
                                                         onError={(e) => {
-
                                                             e.currentTarget.src =
                                                                 "https://placehold.co/400x550?text=No+Poster";
-
                                                         }}
                                                     />
                                                 ) : (
@@ -423,12 +459,12 @@ function AccountPage() {
 
                                                 {/* Ticket details */}
                                                 <div className="ticket-details">
-
                                                     {/* Movie title and status */}
                                                     <div className="ticket-heading">
                                                         <h3>
                                                             {ticket.movieTitle}
                                                         </h3>
+
                                                         <span
                                                             className={`ticket-status ${ticket.status?.toLowerCase()}`}
                                                         >
@@ -461,25 +497,24 @@ function AccountPage() {
                                                         <strong>Seats:</strong>{" "}
                                                         {ticket.seatNumbers?.length > 0
                                                             ? ticket.seatNumbers.join(", ")
-                                                            : "Not available"
-                                                        }
+                                                            : "Not available"}
                                                     </p>
 
                                                     {/* Total amount */}
                                                     <p>
                                                         <strong>Total amount:</strong>{" "}
-                                                        LKR {Number(ticket.totalAmount).toLocaleString("en-LK")}
-
+                                                        LKR{" "}
+                                                        {Number(ticket.totalAmount).toLocaleString("en-LK")}
                                                     </p>
 
                                                     {/* Rejection reason */}
-
                                                     {ticket.status === "REJECTED" && (
                                                         <p className="ticket-rejection-reason">
                                                             <strong>
                                                                 Rejection reason:
                                                             </strong>{" "}
-                                                            {ticket.rejectionReason || "No reason provided."}
+                                                            {ticket.rejectionReason ||
+                                                                "No reason provided."}
                                                         </p>
                                                     )}
                                                 </div>
