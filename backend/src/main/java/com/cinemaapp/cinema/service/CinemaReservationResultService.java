@@ -14,6 +14,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -58,6 +60,34 @@ public class CinemaReservationResultService {
             return;
         }
 
+        // Check whether the showtime has already started
+        LocalDateTime now = LocalDateTime.now(
+                ZoneId.of("Asia/Colombo")
+        );
+
+        LocalDateTime showtimeStart = LocalDateTime.of(
+                reservation.getShowtime().getShowDate(),
+                reservation.getShowtime().getShowTime()
+        );
+
+        // A rejection received after the showtime starts
+        // should not overwrite the reservation as REJECTED
+        if ("REJECTED".equals(result.getStatus())
+                && !showtimeStart.isAfter(now)) {
+
+            reservation.setStatus("COMPLETED");
+            reservation.setRejectionReason(null);
+
+            reservationRepository.save(reservation);
+
+            System.out.println(
+                    "Reservation " + reservationId
+                            + " updated to COMPLETED because the showtime has started."
+            );
+
+            return;
+        }
+
         String previousStatus = reservation.getStatus();
 
         // Update reservation status
@@ -65,6 +95,8 @@ public class CinemaReservationResultService {
 
         if ("REJECTED".equals(result.getStatus())) {
             reservation.setRejectionReason(result.getReason());
+        } else {
+            reservation.setRejectionReason(null);
         }
 
         reservationRepository.save(reservation);
